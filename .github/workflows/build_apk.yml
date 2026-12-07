@@ -1,11 +1,20 @@
-name: Build Android Debug APK
+name: Build Android APK
 
 on:
   push:
   workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Optional explicit versionCode override"
+        required: false
+        type: string
+      version_name:
+        description: "Optional explicit versionName override"
+        required: false
+        type: string
 
 jobs:
-  build-debug-apk:
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
@@ -23,26 +32,94 @@ jobs:
         with:
           gradle-version: "9.3.1"
 
-      - name: Generate debug.keystore if missing
+      - name: Resolve version metadata
         run: |
-          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
+          BASE_CODE=$(( ${GITHUB_RUN_NUMBER:-1} + 1 ))
+          EXPLICIT_CODE="${{ inputs.version_code }}"
+          if [ -n "$EXPLICIT_CODE" ]; then
+            APP_VERSION_CODE="$EXPLICIT_CODE"
+          else
+            APP_VERSION_CODE="$BASE_CODE"
           fi
-          if [ ! -f debug.keystore ]; then
-            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          EXPLICIT_NAME="${{ inputs.version_name }}"
+          if [ -n "$EXPLICIT_NAME" ]; then
+            APP_VERSION_NAME="$EXPLICIT_NAME"
+          else
+            APP_VERSION_NAME="1.${APP_VERSION_CODE}"
+          fi
+          echo "APP_VERSION_CODE=$APP_VERSION_CODE" >> "$GITHUB_ENV"
+          echo "APP_VERSION_NAME=$APP_VERSION_NAME" >> "$GITHUB_ENV"
+          echo "Building versionCode=$APP_VERSION_CODE versionName=$APP_VERSION_NAME"
+
+      - name: Configure signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
+            RESOLVED_KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            RESOLVED_ALIAS="${KEY_ALIAS:-upload}"
+            if [ "$RESOLVED_ALIAS" != "upload" ]; then
+              keytool -changealias \
+                -alias "$RESOLVED_ALIAS" \
+                -destalias "upload" \
+                -keystore "${{ github.workspace }}/my-upload-key.jks" \
+                -storepass "$KEYSTORE_PASSWORD" \
+                -keypass "$RESOLVED_KEY_PASS" \
+                || keytool -changealias \
+                  -alias "$RESOLVED_ALIAS" \
+                  -destalias "upload" \
+                  -keystore "${{ github.workspace }}/my-upload-key.jks" \
+                  -storepass "$KEYSTORE_PASSWORD"
+            fi
+            echo "USE_RELEASE_SIGNING=true" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PATH=${{ github.workspace }}/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$RESOLVED_KEY_PASS" >> "$GITHUB_ENV"
+            echo "Configured consistent release keystore."
+          else
+            echo "USE_RELEASE_SIGNING=false" >> "$GITHUB_ENV"
+            if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+            fi
+            if [ ! -f debug.keystore ]; then
+              keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            fi
+            echo "Configured debug.keystore fallback."
           fi
 
-      - name: Ensure Gradle wrapper and build Debug APK
+      - name: Build APK
         run: |
           if [ ! -f ./gradlew ]; then
             gradle wrapper --gradle-version 9.3.1
           fi
           chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon
+          if [ "$USE_RELEASE_SIGNING" = "true" ]; then
+            ./gradlew assembleRelease --no-daemon \
+              -PappVersionCode="$APP_VERSION_CODE" \
+              -PappVersionName="$APP_VERSION_NAME"
+            echo "APK_PATH=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
+            echo "ARTIFACT_NAME=app-release" >> "$GITHUB_ENV"
+          else
+            ./gradlew assembleDebug --no-daemon \
+              -PappVersionCode="$APP_VERSION_CODE" \
+              -PappVersionName="$APP_VERSION_NAME"
+            echo "APK_PATH=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
+            echo "ARTIFACT_NAME=app-debug" >> "$GITHUB_ENV"
+          fi
 
-      - name: Upload Debug APK artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.APK_PATH }}
           if-no-files-found: error
+
+      - name: Clean up temporary keystore files
+        if: always()
+        run: |
+          rm -f "${{ github.workspace }}/my-upload-key.jks" "${{ github.workspace }}/debug.keystore"
+

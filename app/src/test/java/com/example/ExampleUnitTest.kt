@@ -14,7 +14,10 @@ import com.example.data.TopAppUsage
 import com.example.data.TopAppsCodec
 import com.example.data.roundMbTo2Decimals
 import com.example.updater.AppUpdateManager
+import com.example.updater.RemoteVersionInfo
 import com.example.updater.UpdateCheckResult
+import com.example.updater.UpdateDialogState
+import com.example.updater.canDismissUpdateState
 import com.example.vpn.AppDomainCatalog
 import com.example.vpn.Ipv4PacketCodec
 import com.example.vpn.PacketDomainInspector
@@ -27,6 +30,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 class ExampleUnitTest {
 
@@ -576,6 +580,78 @@ class ExampleUnitTest {
         assertEquals(
             setOf("com.zhiliaoapp.musically", "com.google.android.youtube"),
             snapshot.effectiveBlockedPackages
+        )
+    }
+
+    @Test
+    fun `update signing digest check detects mismatch and allows matching or empty sets`() {
+        assertFalse(
+            AppUpdateManager.areSigningDigestsMismatched(
+                installedDigests = setOf("abc123"),
+                archiveDigests = setOf("abc123")
+            )
+        )
+        assertTrue(
+            AppUpdateManager.areSigningDigestsMismatched(
+                installedDigests = setOf("abc123"),
+                archiveDigests = setOf("def456")
+            )
+        )
+        assertFalse(
+            AppUpdateManager.areSigningDigestsMismatched(
+                installedDigests = emptySet(),
+                archiveDigests = setOf("def456")
+            )
+        )
+        assertFalse(
+            AppUpdateManager.areSigningDigestsMismatched(
+                installedDigests = setOf("abc123"),
+                archiveDigests = emptySet()
+            )
+        )
+    }
+
+    @Test
+    fun `force update dialog never traps user on error, cancelled install, or permission denial`() {
+        val forcedInfo = RemoteVersionInfo(
+            versionCode = 5,
+            versionName = "1.5",
+            apkUrl = "https://example.com/app.apk",
+            releaseNotes = "تحديث إلزامي",
+            forceUpdate = true
+        )
+        val optionalInfo = forcedInfo.copy(forceUpdate = false)
+
+        // Available respects forceUpdate flag
+        assertFalse(canDismissUpdateState(UpdateDialogState.Available(forcedInfo)))
+        assertTrue(canDismissUpdateState(UpdateDialogState.Available(optionalInfo)))
+
+        // Downloading uses explicit cancel button instead of outside dismissal
+        assertFalse(
+            canDismissUpdateState(
+                UpdateDialogState.Downloading(forcedInfo, 100L, 1000L, 0.1f)
+            )
+        )
+
+        // Error, signature mismatch, cancelled installer, and install permission are ALWAYS dismissible
+        assertTrue(
+            canDismissUpdateState(
+                UpdateDialogState.Error(forcedInfo, "تعذر التثبيت", isSignatureMismatch = true)
+            )
+        )
+        assertTrue(
+            canDismissUpdateState(
+                UpdateDialogState.InstallerLaunched(
+                    forcedInfo,
+                    File("update.apk"),
+                    statusMessage = "لم يكتمل التثبيت"
+                )
+            )
+        )
+        assertTrue(
+            canDismissUpdateState(
+                UpdateDialogState.NeedsInstallPermission(forcedInfo, File("update.apk"))
+            )
         )
     }
 }

@@ -356,6 +356,8 @@ class MainActivity : ComponentActivity() {
                             AppUpdateDialog(
                                 state = uiState.updateDialogState,
                                 onStartDownload = { viewModel.startUpdateDownload() },
+                                onCancelDownload = { viewModel.cancelUpdateDownload() },
+                                onRelaunchInstaller = { viewModel.relaunchApkInstaller() },
                                 onDismiss = { viewModel.dismissUpdateDialog() }
                             )
                         }

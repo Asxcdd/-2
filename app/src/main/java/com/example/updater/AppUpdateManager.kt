@@ -2,6 +2,8 @@ package com.example.updater
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -14,6 +16,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 data class RemoteVersionInfo(
     val versionCode: Int,
@@ -43,10 +46,32 @@ sealed class UpdateDialogState {
         val info: RemoteVersionInfo,
         val apkFile: File
     ) : UpdateDialogState()
+    data class InstallerLaunched(
+        val info: RemoteVersionInfo,
+        val apkFile: File,
+        val statusMessage: String? = null
+    ) : UpdateDialogState()
     data class Error(
         val info: RemoteVersionInfo,
-        val message: String
+        val message: String,
+        val isSignatureMismatch: Boolean = false
     ) : UpdateDialogState()
+}
+
+sealed class ApkValidationResult {
+    data object Valid : ApkValidationResult()
+    data object InvalidApk : ApkValidationResult()
+    data class PackageMismatch(val expected: String, val actual: String) : ApkValidationResult()
+    data object SignatureMismatch : ApkValidationResult()
+}
+
+fun canDismissUpdateState(state: UpdateDialogState): Boolean = when (state) {
+    UpdateDialogState.Hidden -> true
+    is UpdateDialogState.Available -> !state.info.forceUpdate
+    is UpdateDialogState.Downloading -> false
+    is UpdateDialogState.NeedsInstallPermission -> true
+    is UpdateDialogState.InstallerLaunched -> true
+    is UpdateDialogState.Error -> true
 }
 
 object AppUpdateManager {
@@ -278,11 +303,103 @@ object AppUpdateManager {
             Result.success(finalFile)
         } catch (e: Exception) {
             Result.failure(
-                IllegalStateException(e.message ?: "تعذر تنزيل ملف التحديث من GitHub.")
+                IllegalStateException(e.message ?: "تعذر تنزيل ملف التحديث من الرابط المحدد.")
             )
         } finally {
             connection?.disconnect()
         }
+    }
+
+    fun inspectDownloadedApk(context: Context, apkFile: File): ApkValidationResult {
+        if (!apkFile.exists() || apkFile.length() <= 0L) {
+            return ApkValidationResult.InvalidApk
+        }
+        return try {
+            val pm = context.packageManager
+            val archiveInfo = getArchivePackageInfo(pm, apkFile.absolutePath)
+                ?: return ApkValidationResult.InvalidApk
+
+            val expectedPkg = context.packageName
+            val actualPkg = archiveInfo.packageName.orEmpty()
+            if (actualPkg.isNotBlank() && actualPkg != expectedPkg) {
+                return ApkValidationResult.PackageMismatch(expected = expectedPkg, actual = actualPkg)
+            }
+
+            val installedInfo = getInstalledPackageInfo(pm, expectedPkg)
+            val installedDigests = extractCertDigests(installedInfo)
+            val archiveDigests = extractCertDigests(archiveInfo)
+
+            if (areSigningDigestsMismatched(installedDigests, archiveDigests)) {
+                ApkValidationResult.SignatureMismatch
+            } else {
+                ApkValidationResult.Valid
+            }
+        } catch (_: Exception) {
+            ApkValidationResult.Valid
+        }
+    }
+
+    internal fun areSigningDigestsMismatched(
+        installedDigests: Set<String>,
+        archiveDigests: Set<String>
+    ): Boolean {
+        if (installedDigests.isEmpty() || archiveDigests.isEmpty()) return false
+        return (installedDigests intersect archiveDigests).isEmpty()
+    }
+
+    private fun getArchivePackageInfo(pm: PackageManager, apkPath: String): PackageInfo? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.getPackageArchiveInfo(
+                apkPath,
+                PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong())
+            )
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            pm.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNING_CERTIFICATES)
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNATURES)
+        }
+    }
+
+    private fun getInstalledPackageInfo(pm: PackageManager, packageName: String): PackageInfo? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.getPackageInfo(
+                packageName,
+                PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong())
+            )
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+        }
+    }
+
+    private fun extractCertDigests(info: PackageInfo?): Set<String> {
+        if (info == null) return emptySet()
+        val rawSignatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val signingInfo = info.signingInfo
+            if (signingInfo != null) {
+                if (signingInfo.hasMultipleSigners()) {
+                    signingInfo.apkContentsSigners
+                } else {
+                    signingInfo.signingCertificateHistory
+                }
+            } else {
+                null
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            info.signatures
+        } ?: return emptySet()
+
+        val md = MessageDigest.getInstance("SHA-256")
+        return rawSignatures.mapNotNull { sig ->
+            val bytes = sig?.toByteArray() ?: return@mapNotNull null
+            md.digest(bytes).joinToString("") { "%02x".format(it) }
+        }.toSet()
     }
 
     fun canInstallPackages(context: Context): Boolean {
@@ -318,6 +435,24 @@ object AppUpdateManager {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(installIntent)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun openExternalDownloadUrl(context: Context, apkUrl: String): Boolean {
+        val normalized = apkUrl.trim()
+        if (!normalized.startsWith("https://", ignoreCase = true) &&
+            !normalized.startsWith("http://", ignoreCase = true)
+        ) {
+            return false
+        }
+        return try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(normalized)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
             true
         } catch (_: Exception) {
             false

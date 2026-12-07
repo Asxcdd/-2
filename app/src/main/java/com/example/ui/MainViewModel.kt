@@ -20,9 +20,13 @@ import com.example.data.TransferQuotaResult
 import com.example.data.roundMbTo2Decimals
 import com.example.service.QuotaRuntimeState
 import com.example.service.QuotaServiceController
+import com.example.updater.ApkValidationResult
 import com.example.updater.AppUpdateManager
 import com.example.updater.UpdateCheckResult
 import com.example.updater.UpdateDialogState
+import com.example.updater.canDismissUpdateState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -67,6 +71,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val uiFlags = MutableStateFlow(LocalUiFlags())
     private var dismissedUpdateVersionCode: Int? = null
+    private var activeDownloadJob: Job? = null
 
     val uiState: StateFlow<MainUiState> = combine(
         uiFlags,
@@ -148,7 +153,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     )
                     if (result is UpdateCheckResult.UpdateAvailable) {
                         val info = result.info
-                        if (info.forceUpdate || info.versionCode != dismissedUpdateVersionCode) {
+                        if (info.versionCode != dismissedUpdateVersionCode) {
                             uiFlags.update { flags ->
                                 when (flags.updateDialogState) {
                                     is UpdateDialogState.Hidden,
@@ -170,7 +175,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             when (val result = AppUpdateManager.checkForUpdate()) {
                 is UpdateCheckResult.UpdateAvailable -> {
                     val info = result.info
-                    if (info.forceUpdate || info.versionCode != dismissedUpdateVersionCode) {
+                    if (info.versionCode != dismissedUpdateVersionCode) {
                         uiFlags.update { flags ->
                             if (flags.updateDialogState is UpdateDialogState.Hidden) {
                                 flags.copy(updateDialogState = UpdateDialogState.Available(info))
@@ -189,10 +194,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val info = when (val current = uiFlags.value.updateDialogState) {
             is UpdateDialogState.Available -> current.info
             is UpdateDialogState.Error -> current.info
+            is UpdateDialogState.InstallerLaunched -> current.info
             else -> return
         }
 
-        viewModelScope.launch {
+        activeDownloadJob?.cancel()
+        activeDownloadJob = viewModelScope.launch {
             uiFlags.update {
                 it.copy(
                     updateDialogState = UpdateDialogState.Downloading(
@@ -204,106 +211,187 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
 
-            val result = AppUpdateManager.downloadApk(appContext, info.apkUrl) { downloaded, total, progress ->
-                uiFlags.update { flags ->
-                    flags.copy(
-                        updateDialogState = UpdateDialogState.Downloading(
-                            info = info,
-                            bytesDownloaded = downloaded,
-                            totalBytes = total,
-                            progress = progress
-                        )
-                    )
-                }
-            }
-
-            result.onSuccess { apkFile ->
-                if (AppUpdateManager.canInstallPackages(appContext)) {
-                    val launched = AppUpdateManager.launchApkInstaller(appContext, apkFile)
-                    if (launched) {
-                        uiFlags.update {
-                            it.copy(
-                                updateDialogState = if (info.forceUpdate) {
-                                    UpdateDialogState.Available(info)
-                                } else {
-                                    UpdateDialogState.Hidden
-                                }
-                            )
-                        }
-                    } else {
-                        uiFlags.update {
-                            it.copy(
-                                updateDialogState = UpdateDialogState.Error(
+            try {
+                val result = AppUpdateManager.downloadApk(appContext, info.apkUrl) { downloaded, total, progress ->
+                    uiFlags.update { flags ->
+                        if (flags.updateDialogState is UpdateDialogState.Downloading) {
+                            flags.copy(
+                                updateDialogState = UpdateDialogState.Downloading(
                                     info = info,
-                                    message = "تعذر فتح مثبت الحزم لتثبيت التحديث."
+                                    bytesDownloaded = downloaded,
+                                    totalBytes = total,
+                                    progress = progress
                                 )
                             )
+                        } else {
+                            flags
                         }
                     }
-                } else {
+                }
+
+                result.onSuccess { apkFile ->
+                    when (val validation = AppUpdateManager.inspectDownloadedApk(appContext, apkFile)) {
+                        ApkValidationResult.InvalidApk -> {
+                            uiFlags.update {
+                                it.copy(
+                                    updateDialogState = UpdateDialogState.Error(
+                                        info = info,
+                                        message = "ملف التحديث الذي تم تنزيله تالف أو غير مكتمل. يمكنك إعادة المحاولة أو التنزيل عبر المتصفح."
+                                    )
+                                )
+                            }
+                        }
+
+                        is ApkValidationResult.PackageMismatch -> {
+                            uiFlags.update {
+                                it.copy(
+                                    updateDialogState = UpdateDialogState.Error(
+                                        info = info,
+                                        message = "حزمة ملف التحديث (${validation.actual}) لا تطابق حزمة التطبيق المثبتة (${validation.expected}). يمكنك التنزيل عبر المتصفح أو إغلاق هذه النافذة."
+                                    )
+                                )
+                            }
+                        }
+
+                        ApkValidationResult.SignatureMismatch -> {
+                            uiFlags.update {
+                                it.copy(
+                                    updateDialogState = UpdateDialogState.Error(
+                                        info = info,
+                                        message = "توقيع ملف التحديث يختلف عن توقيع النسخة المثبتة حالياً، ولن يتمكن النظام من التثبيت فوقها مباشرة. يمكنك التنزيل عبر المتصفح أو إغلاق هذه النافذة.",
+                                        isSignatureMismatch = true
+                                    )
+                                )
+                            }
+                        }
+
+                        ApkValidationResult.Valid -> {
+                            launchOrRequestInstallPermission(info, apkFile)
+                        }
+                    }
+                }.onFailure { err ->
                     uiFlags.update {
                         it.copy(
-                            updateDialogState = UpdateDialogState.NeedsInstallPermission(
+                            updateDialogState = UpdateDialogState.Error(
                                 info = info,
-                                apkFile = apkFile
+                                message = err.message ?: "حدث خطأ أثناء تنزيل التحديث."
                             )
                         )
                     }
                 }
-            }.onFailure { err ->
+            } catch (_: CancellationException) {
                 uiFlags.update {
                     it.copy(
                         updateDialogState = UpdateDialogState.Error(
                             info = info,
-                            message = err.message ?: "حدث خطأ أثناء تنزيل التحديث."
+                            message = "تم إلغاء تنزيل التحديث. يمكنك إعادة المحاولة أو التنزيل عبر المتصفح أو الإغلاق."
                         )
                     )
                 }
+            } finally {
+                activeDownloadJob = null
+            }
+        }
+    }
+
+    fun cancelUpdateDownload() {
+        val current = uiFlags.value.updateDialogState
+        if (current is UpdateDialogState.Downloading) {
+            activeDownloadJob?.cancel()
+            activeDownloadJob = null
+            uiFlags.update {
+                it.copy(
+                    updateDialogState = UpdateDialogState.Error(
+                        info = current.info,
+                        message = "تم إلغاء تنزيل التحديث. يمكنك إعادة المحاولة أو التنزيل عبر المتصفح أو الإغلاق."
+                    )
+                )
+            }
+        }
+    }
+
+    fun relaunchApkInstaller() {
+        val current = uiFlags.value.updateDialogState
+        val (info, apkFile) = when (current) {
+            is UpdateDialogState.InstallerLaunched -> current.info to current.apkFile
+            is UpdateDialogState.NeedsInstallPermission -> current.info to current.apkFile
+            else -> return
+        }
+        if (!apkFile.exists()) {
+            startUpdateDownload()
+            return
+        }
+        launchOrRequestInstallPermission(info, apkFile)
+    }
+
+    private fun launchOrRequestInstallPermission(
+        info: com.example.updater.RemoteVersionInfo,
+        apkFile: java.io.File
+    ) {
+        if (AppUpdateManager.canInstallPackages(appContext)) {
+            val launched = AppUpdateManager.launchApkInstaller(appContext, apkFile)
+            uiFlags.update {
+                it.copy(
+                    updateDialogState = if (launched) {
+                        UpdateDialogState.InstallerLaunched(info = info, apkFile = apkFile)
+                    } else {
+                        UpdateDialogState.Error(
+                            info = info,
+                            message = "تعذر فتح مثبت الحزم لتثبيت التحديث. يمكنك إعادة المحاولة أو التنزيل عبر المتصفح."
+                        )
+                    }
+                )
+            }
+        } else {
+            uiFlags.update {
+                it.copy(
+                    updateDialogState = UpdateDialogState.NeedsInstallPermission(
+                        info = info,
+                        apkFile = apkFile
+                    )
+                )
             }
         }
     }
 
     fun onResumeUpdatePermissionCheck() {
-        val state = uiFlags.value.updateDialogState
-        if (state is UpdateDialogState.NeedsInstallPermission &&
-            AppUpdateManager.canInstallPackages(appContext)
-        ) {
-            val launched = AppUpdateManager.launchApkInstaller(appContext, state.apkFile)
-            if (launched) {
+        when (val state = uiFlags.value.updateDialogState) {
+            is UpdateDialogState.NeedsInstallPermission -> {
+                if (AppUpdateManager.canInstallPackages(appContext)) {
+                    launchOrRequestInstallPermission(state.info, state.apkFile)
+                }
+            }
+
+            is UpdateDialogState.InstallerLaunched -> {
                 uiFlags.update {
                     it.copy(
-                        updateDialogState = if (state.info.forceUpdate) {
-                            UpdateDialogState.Available(state.info)
-                        } else {
-                            UpdateDialogState.Hidden
-                        }
+                        updateDialogState = state.copy(
+                            statusMessage = "لم يكتمل تثبيت التحديث (قد يكون تم إلغاء التثبيت أو رفضه بسبب اختلاف التوقيع). يمكنك إعادة المحاولة أو التنزيل عبر المتصفح أو الإغلاق."
+                        )
                     )
                 }
             }
+
+            else -> Unit
         }
     }
 
     fun dismissUpdateDialog() {
         val current = uiFlags.value.updateDialogState
-        val isForced = when (current) {
-            is UpdateDialogState.Available -> current.info.forceUpdate
-            is UpdateDialogState.Downloading -> true
-            is UpdateDialogState.NeedsInstallPermission -> current.info.forceUpdate
-            is UpdateDialogState.Error -> current.info.forceUpdate
-            UpdateDialogState.Hidden -> false
+        if (!canDismissUpdateState(current)) return
+
+        val versionCode = when (current) {
+            is UpdateDialogState.Available -> current.info.versionCode
+            is UpdateDialogState.NeedsInstallPermission -> current.info.versionCode
+            is UpdateDialogState.InstallerLaunched -> current.info.versionCode
+            is UpdateDialogState.Error -> current.info.versionCode
+            is UpdateDialogState.Downloading -> current.info.versionCode
+            UpdateDialogState.Hidden -> null
         }
-        if (!isForced) {
-            val versionCode = when (current) {
-                is UpdateDialogState.Available -> current.info.versionCode
-                is UpdateDialogState.NeedsInstallPermission -> current.info.versionCode
-                is UpdateDialogState.Error -> current.info.versionCode
-                else -> null
-            }
-            if (versionCode != null) {
-                dismissedUpdateVersionCode = versionCode
-            }
-            uiFlags.update { it.copy(updateDialogState = UpdateDialogState.Hidden) }
+        if (versionCode != null) {
+            dismissedUpdateVersionCode = versionCode
         }
+        uiFlags.update { it.copy(updateDialogState = UpdateDialogState.Hidden) }
     }
 
     fun login(

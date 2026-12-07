@@ -10,10 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.SecurityUpdate
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
@@ -21,10 +25,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,11 +45,14 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.data.DataFormatter
 import com.example.updater.AppUpdateManager
 import com.example.updater.UpdateDialogState
+import com.example.updater.canDismissUpdateState
 
 @Composable
 fun AppUpdateDialog(
     state: UpdateDialogState,
     onStartDownload: () -> Unit,
+    onCancelDownload: () -> Unit = {},
+    onRelaunchInstaller: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     if (state is UpdateDialogState.Hidden) return
@@ -50,38 +62,48 @@ fun AppUpdateDialog(
         is UpdateDialogState.Available -> state.info
         is UpdateDialogState.Downloading -> state.info
         is UpdateDialogState.NeedsInstallPermission -> state.info
+        is UpdateDialogState.InstallerLaunched -> state.info
         is UpdateDialogState.Error -> state.info
         UpdateDialogState.Hidden -> return
     }
 
-    val isForced = info.forceUpdate || state is UpdateDialogState.Downloading
+    val canDismiss = canDismissUpdateState(state)
+    var externalBrowserError by remember(state) { mutableStateOf(false) }
+
+    val openBrowserFallback = {
+        val opened = AppUpdateManager.openExternalDownloadUrl(context, info.apkUrl)
+        externalBrowserError = !opened
+    }
 
     AlertDialog(
         onDismissRequest = {
-            if (!isForced) onDismiss()
+            if (canDismiss) onDismiss()
         },
         properties = DialogProperties(
-            dismissOnBackPress = !isForced,
-            dismissOnClickOutside = !isForced
+            dismissOnBackPress = canDismiss,
+            dismissOnClickOutside = canDismiss
         ),
         shape = RoundedCornerShape(28.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         icon = {
+            val isError = state is UpdateDialogState.Error
+            val tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                color = tint.copy(alpha = 0.14f),
+                border = BorderStroke(1.dp, tint.copy(alpha = 0.35f)),
                 modifier = Modifier.size(54.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = if (state is UpdateDialogState.NeedsInstallPermission) {
-                            Icons.Rounded.SecurityUpdate
-                        } else {
-                            Icons.Rounded.SystemUpdate
+                        imageVector = when (state) {
+                            is UpdateDialogState.NeedsInstallPermission -> Icons.Rounded.SecurityUpdate
+                            is UpdateDialogState.InstallerLaunched -> Icons.Rounded.InstallMobile
+                            is UpdateDialogState.Error -> Icons.Rounded.ErrorOutline
+                            else -> Icons.Rounded.SystemUpdate
                         },
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = tint,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -208,6 +230,31 @@ fun AppUpdateDialog(
                         }
                     }
 
+                    is UpdateDialogState.InstallerLaunched -> {
+                        val isInterrupted = !state.statusMessage.isNullOrBlank()
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isInterrupted) {
+                                MaterialTheme.colorScheme.errorContainer
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = state.statusMessage
+                                    ?: "تم فتح مثبت النظام لتثبيت التحديث. إذا لم يبدأ التثبيت أو تعذر إكماله، يمكنك إعادة المحاولة أو التنزيل عبر المتصفح أو الإغلاق.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (isInterrupted) {
+                                    MaterialTheme.colorScheme.onErrorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                },
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+
                     is UpdateDialogState.Error -> {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
@@ -224,6 +271,32 @@ fun AppUpdateDialog(
                     }
 
                     else -> Unit
+                }
+
+                if (state !is UpdateDialogState.Downloading) {
+                    OutlinedButton(
+                        onClick = openBrowserFallback,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("external_download_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("تنزيل عبر المتصفح", fontWeight = FontWeight.SemiBold)
+                    }
+                    if (externalBrowserError) {
+                        Text(
+                            text = "تعذر فتح رابط التحديث في المتصفح. يرجى التحقق من الرابط أو المحاولة لاحقاً.",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             }
         },
@@ -253,11 +326,23 @@ fun AppUpdateDialog(
                     }
                 }
 
+                is UpdateDialogState.InstallerLaunched -> {
+                    Button(
+                        onClick = onRelaunchInstaller,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .height(48.dp)
+                            .testTag("relaunch_installer_button")
+                    ) {
+                        Text("إعادة التثبيت", fontWeight = FontWeight.Bold)
+                    }
+                }
+
                 is UpdateDialogState.NeedsInstallPermission -> {
                     Button(
                         onClick = {
                             if (AppUpdateManager.canInstallPackages(context)) {
-                                AppUpdateManager.launchApkInstaller(context, state.apkFile)
+                                onRelaunchInstaller()
                             } else {
                                 context.startActivity(
                                     AppUpdateManager.createUnknownSourcesSettingsIntent(context)
@@ -281,15 +366,45 @@ fun AppUpdateDialog(
             }
         },
         dismissButton = {
-            if (!isForced) {
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .height(48.dp)
-                        .testTag("update_later_button")
-                ) {
-                    Text("لاحقاً")
+            when (state) {
+                is UpdateDialogState.Downloading -> {
+                    TextButton(
+                        onClick = onCancelDownload,
+                        modifier = Modifier
+                            .height(48.dp)
+                            .testTag("cancel_download_button")
+                    ) {
+                        Text("إلغاء التنزيل")
+                    }
                 }
+
+                is UpdateDialogState.Available -> {
+                    if (canDismiss) {
+                        TextButton(
+                            onClick = onDismiss,
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("update_later_button")
+                        ) {
+                            Text("لاحقاً")
+                        }
+                    }
+                }
+
+                is UpdateDialogState.Error,
+                is UpdateDialogState.NeedsInstallPermission,
+                is UpdateDialogState.InstallerLaunched -> {
+                    TextButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .height(48.dp)
+                            .testTag("dismiss_update_error_button")
+                    ) {
+                        Text("إغلاق")
+                    }
+                }
+
+                UpdateDialogState.Hidden -> Unit
             }
         }
     )
