@@ -12,11 +12,14 @@ import com.example.data.AuthResult
 import com.example.data.BYTES_PER_MB
 import com.example.data.DataFormatter
 import com.example.data.FirebaseQuotaRepository
+import com.example.data.GiftQuotaEngine
+import com.example.data.GiftStatus
 import com.example.data.NetworkMode
 import com.example.data.QuotaGaugeStyle
 import com.example.data.QuotaPreferences
 import com.example.data.QuotaStatusSnapshot
 import com.example.data.TransferQuotaResult
+import com.example.data.UserGift
 import com.example.data.roundMbTo2Decimals
 import com.example.service.QuotaRuntimeState
 import com.example.service.QuotaServiceController
@@ -44,6 +47,12 @@ data class TransferUiState(
     val successMessage: String? = null
 )
 
+data class GiftClaimUiState(
+    val isClaiming: Boolean = false,
+    val revealedGift: UserGift? = null,
+    val errorMessage: String? = null
+)
+
 data class MainUiState(
     val isInitializing: Boolean = true,
     val isLoggingIn: Boolean = false,
@@ -52,6 +61,7 @@ data class MainUiState(
     val themePreset: AppThemePreset = AppThemePreset.EMERALD_CYBER,
     val quotaGaugeStyle: QuotaGaugeStyle = QuotaGaugeStyle.DEFAULT,
     val transferState: TransferUiState = TransferUiState(),
+    val giftClaimState: GiftClaimUiState = GiftClaimUiState(),
     val snapshot: QuotaStatusSnapshot = QuotaStatusSnapshot()
 )
 
@@ -60,7 +70,8 @@ private data class LocalUiFlags(
     val isLoggingIn: Boolean = false,
     val loginError: String? = null,
     val updateDialogState: UpdateDialogState = UpdateDialogState.Hidden,
-    val transferState: TransferUiState = TransferUiState()
+    val transferState: TransferUiState = TransferUiState(),
+    val giftClaimState: GiftClaimUiState = GiftClaimUiState()
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -86,6 +97,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             themePreset = appearance.themePreset,
             quotaGaugeStyle = appearance.quotaGaugeStyle,
             transferState = flags.transferState,
+            giftClaimState = flags.giftClaimState,
             snapshot = snapshot
         )
     }.stateIn(
@@ -121,7 +133,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         topApps = session.topApps,
                         appQuotas = session.appQuotas,
                         networkMode = session.networkMode,
-                        quotaTransfers = session.quotaTransfers
+                        quotaTransfers = session.quotaTransfers,
+                        userGifts = GiftQuotaEngine.evaluateExpirations(
+                            session.userGifts,
+                            System.currentTimeMillis()
+                        ).gifts
                     )
                 }
                 QuotaServiceController.startProtection(appContext)
@@ -422,11 +438,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             topApps = record.topApps,
                             appQuotas = record.appQuotas,
                             networkMode = record.networkMode,
-                            quotaTransfers = record.quotaTransfers
+                            quotaTransfers = record.quotaTransfers,
+                            userGifts = emptyList()
                         )
                     }
                     QuotaServiceController.startProtection(appContext)
-                    uiFlags.update { it.copy(isLoggingIn = false, loginError = null) }
+                    uiFlags.update {
+                        it.copy(
+                            isLoggingIn = false,
+                            loginError = null,
+                            giftClaimState = GiftClaimUiState()
+                        )
+                    }
                     refreshTransferTargets()
                     onRequireVpnPermissionCheck()
                 }
@@ -501,7 +524,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             QuotaServiceController.stopAllProtection(appContext)
             preferences.clearSession()
-            uiFlags.update { it.copy(loginError = null, transferState = TransferUiState()) }
+            uiFlags.update {
+                it.copy(
+                    loginError = null,
+                    transferState = TransferUiState(),
+                    giftClaimState = GiftClaimUiState()
+                )
+            }
         }
     }
 
@@ -844,6 +873,134 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
             }
+        }
+    }
+
+    fun claimGift(gift: UserGift) {
+        val currentSnapshot = QuotaRuntimeState.status.value
+        val username = currentSnapshot.username.trim()
+        if (username.isEmpty() || uiFlags.value.giftClaimState.isClaiming) return
+
+        val now = System.currentTimeMillis()
+        if (!gift.isClaimable(now)) {
+            expireStaleGiftsLocally()
+            uiFlags.update {
+                it.copy(
+                    giftClaimState = it.giftClaimState.copy(
+                        isClaiming = false,
+                        errorMessage = "انتهت مهلة استلام هذه الهدية ولم تعد متاحة."
+                    )
+                )
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            uiFlags.update {
+                it.copy(
+                    giftClaimState = it.giftClaimState.copy(
+                        isClaiming = true,
+                        errorMessage = null
+                    )
+                )
+            }
+
+            repository.claimUserGift(username, gift)
+                .onSuccess { claimedGift ->
+                    val currentGifts = QuotaRuntimeState.status.value.userGifts
+                    val updatedList = (listOf(claimedGift) + currentGifts.filterNot { it.giftId == claimedGift.giftId })
+                        .let { GiftQuotaEngine.evaluateExpirations(it, System.currentTimeMillis()).gifts }
+                        .sortedWith(
+                            compareBy<UserGift>(
+                                {
+                                    when {
+                                        it.isClaimable(System.currentTimeMillis()) -> 0
+                                        it.isActiveQuota(System.currentTimeMillis()) -> 1
+                                        else -> 2
+                                    }
+                                },
+                                { if (it.status == GiftStatus.CLAIMED) it.quotaExpiresAt else Long.MAX_VALUE },
+                                { -it.createdAt }
+                            )
+                        )
+                    preferences.updateUserGifts(updatedList)
+                    QuotaRuntimeState.update { it.copy(userGifts = updatedList) }
+
+                    val afterSnapshot = QuotaRuntimeState.status.value
+                    if (QuotaServiceController.isVpnPermissionGranted(appContext)) {
+                        if (afterSnapshot.shouldBlockTraffic) {
+                            QuotaServiceController.activateSinkholeVpn(appContext)
+                        } else {
+                            QuotaServiceController.activateAllowVpn(
+                                context = appContext,
+                                blockedPackages = afterSnapshot.effectiveBlockedPackages,
+                                speedLimitKbps = afterSnapshot.effectiveSpeedLimitKbps
+                            )
+                        }
+                    }
+                    QuotaServiceController.requestImmediateSync(appContext)
+                    uiFlags.update {
+                        it.copy(
+                            giftClaimState = GiftClaimUiState(
+                                isClaiming = false,
+                                revealedGift = claimedGift,
+                                errorMessage = null
+                            )
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    expireStaleGiftsLocally()
+                    uiFlags.update {
+                        it.copy(
+                            giftClaimState = it.giftClaimState.copy(
+                                isClaiming = false,
+                                errorMessage = error.localizedMessage ?: "تعذر استلام الهدية الآن."
+                            )
+                        )
+                    }
+                }
+        }
+    }
+
+    fun expireStaleGiftsLocally() {
+        val currentSnapshot = QuotaRuntimeState.status.value
+        val username = currentSnapshot.username.trim()
+        if (username.isEmpty() || currentSnapshot.userGifts.isEmpty()) return
+
+        val now = System.currentTimeMillis()
+        val evaluation = GiftQuotaEngine.evaluateExpirations(currentSnapshot.userGifts, now)
+        if (evaluation.newlyExpiredGifts.isEmpty()) return
+
+        viewModelScope.launch {
+            preferences.updateUserGifts(evaluation.gifts)
+            QuotaRuntimeState.update { it.copy(userGifts = evaluation.gifts) }
+            val afterSnapshot = QuotaRuntimeState.status.value
+            if (QuotaServiceController.isVpnPermissionGranted(appContext)) {
+                if (afterSnapshot.shouldBlockTraffic) {
+                    QuotaServiceController.activateSinkholeVpn(appContext)
+                } else {
+                    QuotaServiceController.activateAllowVpn(
+                        context = appContext,
+                        blockedPackages = afterSnapshot.effectiveBlockedPackages,
+                        speedLimitKbps = afterSnapshot.effectiveSpeedLimitKbps
+                    )
+                }
+            }
+            repository.syncUserGiftStates(username, evaluation.newlyExpiredGifts)
+            QuotaServiceController.requestImmediateSync(appContext)
+        }
+    }
+
+    fun dismissClaimedGiftReveal() {
+        uiFlags.update {
+            it.copy(giftClaimState = it.giftClaimState.copy(revealedGift = null))
+        }
+    }
+
+    fun clearGiftError() {
+        uiFlags.update {
+            it.copy(giftClaimState = it.giftClaimState.copy(errorMessage = null))
         }
     }
 }

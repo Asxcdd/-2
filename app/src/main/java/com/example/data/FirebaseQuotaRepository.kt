@@ -73,6 +73,10 @@ class FirebaseQuotaRepository(private val context: Context) {
 
     private fun appConfigRef() = rootRef().child("app_config")
 
+    private fun giftsRef() = rootRef().child("gifts")
+
+    private fun userGiftsRef(username: String) = rootRef().child("user_gifts").child(username)
+
     suspend fun authenticateUser(rawUsername: String, rawPassword: String): AuthResult {
         val username = rawUsername.trim()
         if (!isValidUsername(username)) {
@@ -621,6 +625,184 @@ class FirebaseQuotaRepository(private val context: Context) {
         }
     }
 
+    fun observeGifts(): Flow<List<GiftDefinition>> = callbackFlow {
+        if (!isFirebaseConfigured()) {
+            trySend(emptyList())
+            close()
+            return@callbackFlow
+        }
+
+        val ref = try {
+            giftsRef()
+        } catch (_: IllegalStateException) {
+            trySend(emptyList())
+            close()
+            return@callbackFlow
+        }
+
+        val listener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val list = if (snapshot.exists() && snapshot.hasChildren()) {
+                    snapshot.children.mapNotNull { child -> parseGiftDefinition(child) }
+                } else {
+                    emptyList()
+                }
+                trySend(list)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                // Keep existing state on transient listener cancel
+            }
+        }
+
+        ref.addValueEventListener(listener)
+        awaitClose {
+            ref.removeEventListener(listener)
+        }
+    }
+
+    fun observeUserGifts(rawUsername: String): Flow<Map<String, UserGift>> = callbackFlow {
+        val username = rawUsername.trim()
+        if (!isValidUsername(username) || !isFirebaseConfigured()) {
+            trySend(emptyMap())
+            close()
+            return@callbackFlow
+        }
+
+        val ref = try {
+            userGiftsRef(username)
+        } catch (_: IllegalStateException) {
+            trySend(emptyMap())
+            close()
+            return@callbackFlow
+        }
+
+        val listener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val map = linkedMapOf<String, UserGift>()
+                if (snapshot.exists() && snapshot.hasChildren()) {
+                    snapshot.children.forEach { child ->
+                        parseUserGift(child)?.let { parsed ->
+                            map[parsed.giftId] = parsed
+                        }
+                    }
+                }
+                trySend(map)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                // Keep existing state on transient listener cancel
+            }
+        }
+
+        ref.addValueEventListener(listener)
+        awaitClose {
+            ref.removeEventListener(listener)
+        }
+    }
+
+    suspend fun claimUserGift(rawUsername: String, gift: UserGift): Result<UserGift> {
+        val username = rawUsername.trim()
+        if (!isValidUsername(username) || gift.giftId.isBlank()) {
+            return Result.failure(IllegalArgumentException("بيانات الهدية أو المستخدم غير صالحة."))
+        }
+        if (!isFirebaseConfigured()) {
+            return Result.failure(IllegalStateException("خدمة المزامنة غير متاحة حالياً."))
+        }
+
+        val now = System.currentTimeMillis()
+        val giftRef = userGiftsRef(username).child(gift.giftId)
+
+        return try {
+            val remoteSnapshot = suspendGetSnapshot(giftRef)
+            val authoritativeGift = if (remoteSnapshot != null && remoteSnapshot.exists()) {
+                parseUserGift(remoteSnapshot)?.let { remote ->
+                    remote.copy(
+                        title = remote.title.ifBlank { gift.title },
+                        occasionMessage = remote.occasionMessage.ifBlank { gift.occasionMessage },
+                        quotaMb = if (remote.quotaMb > 0.0) remote.quotaMb else gift.quotaMb,
+                        claimDurationMinutes = if (remote.claimDurationMinutes > 0L) remote.claimDurationMinutes else gift.claimDurationMinutes,
+                        usageDurationHours = if (remote.usageDurationHours > 0.0) remote.usageDurationHours else gift.usageDurationHours,
+                        createdAt = if (remote.createdAt > 0L) remote.createdAt else gift.createdAt,
+                        claimExpiresAt = if (remote.claimExpiresAt > 0L) remote.claimExpiresAt else gift.claimExpiresAt
+                    )
+                } ?: gift
+            } else {
+                gift
+            }
+
+            val claimedResult = GiftQuotaEngine.claimGift(authoritativeGift, now)
+            val claimedGift = claimedResult.getOrElse { error ->
+                if (authoritativeGift.status == GiftStatus.UNCLAIMED &&
+                    authoritativeGift.claimExpiresAt > 0L &&
+                    now > authoritativeGift.claimExpiresAt
+                ) {
+                    val expiredGift = authoritativeGift.copy(
+                        status = GiftStatus.EXPIRED,
+                        remainingMb = 0.0
+                    )
+                    giftRef.setValue(expiredGift.toFirebaseMap())
+                }
+                return Result.failure(error)
+            }
+
+            suspendCancellableCoroutine { continuation ->
+                giftRef.setValue(claimedGift.toFirebaseMap())
+                    .addOnSuccessListener {
+                        if (continuation.isActive) {
+                            continuation.resume(Result.success(claimedGift))
+                        }
+                    }
+                    .addOnFailureListener { error ->
+                        if (continuation.isActive) {
+                            continuation.resume(Result.failure(error))
+                        }
+                    }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun syncUserGiftStates(
+        rawUsername: String,
+        gifts: List<UserGift>
+    ): Result<Unit> {
+        val username = rawUsername.trim()
+        if (!isValidUsername(username) || gifts.isEmpty()) {
+            return Result.success(Unit)
+        }
+        if (!isFirebaseConfigured()) {
+            return Result.failure(IllegalStateException("خدمة المزامنة غير متاحة حالياً"))
+        }
+
+        return try {
+            val updates = buildMap<String, Any> {
+                gifts.forEach { gift ->
+                    if (gift.giftId.isNotBlank()) {
+                        put(gift.giftId, gift.toFirebaseMap())
+                    }
+                }
+            }
+            if (updates.isEmpty()) return Result.success(Unit)
+            suspendCancellableCoroutine { continuation ->
+                userGiftsRef(username).updateChildren(updates)
+                    .addOnSuccessListener {
+                        if (continuation.isActive) {
+                            continuation.resume(Result.success(Unit))
+                        }
+                    }
+                    .addOnFailureListener { error ->
+                        if (continuation.isActive) {
+                            continuation.resume(Result.failure(error))
+                        }
+                    }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     private suspend fun suspendGetSnapshot(
         ref: com.google.firebase.database.DatabaseReference
     ): DataSnapshot? = suspendCancellableCoroutine { continuation ->
@@ -691,6 +873,60 @@ class FirebaseQuotaRepository(private val context: Context) {
             apkSizeMb = roundMbTo2Decimals(apkSizeMb),
             updateNotes = updateNotes,
             forceUpdate = forceUpdate
+        )
+    }
+
+    private fun parseGiftDefinition(snapshot: DataSnapshot): GiftDefinition? {
+        val id = snapshot.child("id").toStringSafe()?.trim()?.ifEmpty { snapshot.key.orEmpty() }
+            ?: snapshot.key.orEmpty()
+        val quotaMb = roundMbTo4Decimals(snapshot.child("quota_mb").toDoubleSafe(0.0))
+        if (id.isBlank() || quotaMb <= 0.0) return null
+
+        val claimMins = snapshot.child("claim_duration_minutes").toLongSafe(60L).coerceAtLeast(1L)
+        val usageHours = snapshot.child("usage_duration_hours").toDoubleSafe(24.0).coerceAtLeast(0.01)
+        val createdAt = snapshot.child("created_at").toLongSafe(0L)
+        val rawClaimExp = snapshot.child("claim_expires_at").toLongSafe(0L)
+        val resolvedClaimExp = if (rawClaimExp > 0L) rawClaimExp else (createdAt + claimMins * 60_000L)
+
+        return GiftDefinition(
+            id = id,
+            title = snapshot.child("title").toStringSafe()?.trim().orEmpty().ifEmpty { "هدية باقة" },
+            occasionMessage = snapshot.child("occasion_message").toStringSafe()?.trim().orEmpty(),
+            quotaMb = quotaMb,
+            targetType = snapshot.child("target_type").toStringSafe()?.trim().orEmpty().ifEmpty { "user" },
+            targetUser = snapshot.child("target_user").toStringSafe()?.trim().orEmpty(),
+            claimDurationMinutes = claimMins,
+            usageDurationHours = usageHours,
+            createdAt = createdAt,
+            claimExpiresAt = resolvedClaimExp
+        )
+    }
+
+    private fun parseUserGift(snapshot: DataSnapshot): UserGift? {
+        val giftId = snapshot.child("gift_id").toStringSafe()?.trim()?.ifEmpty { snapshot.key.orEmpty() }
+            ?: snapshot.key.orEmpty()
+        val quotaMb = roundMbTo4Decimals(snapshot.child("quota_mb").toDoubleSafe(0.0))
+        if (giftId.isBlank() && quotaMb <= 0.0) return null
+
+        val claimMins = snapshot.child("claim_duration_minutes").toLongSafe(60L).coerceAtLeast(1L)
+        val usageHours = snapshot.child("usage_duration_hours").toDoubleSafe(24.0).coerceAtLeast(0.01)
+        val createdAt = snapshot.child("created_at").toLongSafe(0L)
+        val rawClaimExp = snapshot.child("claim_expires_at").toLongSafe(0L)
+        val resolvedClaimExp = if (rawClaimExp > 0L) rawClaimExp else (createdAt + claimMins * 60_000L)
+
+        return UserGift(
+            giftId = giftId,
+            title = snapshot.child("title").toStringSafe()?.trim().orEmpty(),
+            occasionMessage = snapshot.child("occasion_message").toStringSafe()?.trim().orEmpty(),
+            quotaMb = quotaMb,
+            claimDurationMinutes = claimMins,
+            usageDurationHours = usageHours,
+            createdAt = createdAt,
+            claimExpiresAt = resolvedClaimExp,
+            claimedAt = snapshot.child("claimed_at").toLongSafe(0L),
+            quotaExpiresAt = snapshot.child("quota_expires_at").toLongSafe(0L),
+            remainingMb = roundMbTo4Decimals(snapshot.child("remaining_mb").toDoubleSafe(0.0)),
+            status = GiftStatus.fromId(snapshot.child("status").toStringSafe())
         )
     }
 

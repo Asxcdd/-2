@@ -19,6 +19,9 @@ import com.example.data.AppQuotaRule
 import com.example.data.AppQuotasCodec
 import com.example.data.BYTES_PER_MB
 import com.example.data.FirebaseQuotaRepository
+import com.example.data.GiftDefinition
+import com.example.data.GiftQuotaEngine
+import com.example.data.GiftStatus
 import com.example.data.InstalledAppInfo
 import com.example.data.InstalledAppsCodec
 import com.example.data.NetworkMode
@@ -28,6 +31,8 @@ import com.example.data.QuotaRemoteUpdate
 import com.example.data.QuotaTransferRecord
 import com.example.data.TopAppUsage
 import com.example.data.TopAppsCodec
+import com.example.data.UserGift
+import com.example.data.UserGiftsCodec
 import com.example.data.roundMbTo2Decimals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +61,8 @@ class QuotaMonitorService : Service() {
         private const val KEY_LAST_TRAFFIC_TOTAL = "last_traffic_total_bytes"
         private const val KEY_INITIAL_FIREBASE_BYTES = "initial_firebase_bytes"
         private const val KEY_STATS_WINDOW_START_MS = "stats_window_start_ms"
+        private const val KEY_GIFT_ABSORBED_WINDOW_BYTES = "gift_absorbed_window_bytes"
+        private const val KEY_NOTIFIED_GIFT_IDS = "notified_gift_ids"
 
         private const val MONITOR_LOOP_INTERVAL_MS = 15_000L
 
@@ -112,6 +119,7 @@ class QuotaMonitorService : Service() {
     private var lastNotifiedBlockedPackagesCount: Int = -1
     private var lastNotifiedNetworkMode: NetworkMode? = null
     private var lastNotifiedBypassState: Boolean? = null
+    private var lastNotifiedGiftMb: Double = -1.0
 
     private var adminPin: String = ""
     private var blockedPackages: Set<String> = emptySet()
@@ -125,12 +133,18 @@ class QuotaMonitorService : Service() {
     private var lastSyncedAppQuotasEncoded: String = ""
     private var installedApps: List<InstalledAppInfo> = emptyList()
     private var lastSyncedInstalledAppsEncoded: String = ""
+    private var giftDefinitions: List<GiftDefinition> = emptyList()
+    private var rawUserGiftStates: Map<String, UserGift> = emptyMap()
+    private var userGifts: List<UserGift> = emptyList()
+    private var lastSyncedUserGiftsEncoded: String = ""
+    private val pendingGiftSyncById = linkedMapOf<String, UserGift>()
     private var alertedCycleTs: Long = 0L
     private var alertedThresholdPct: Int = 0
 
     private var baseUsedBytes: Long = 0L
     private var pendingDeltaBytes: Long = 0L
     private var lastTrafficTotalBytes: Long = -1L
+    private var giftAbsorbedWindowBytes: Long = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -153,11 +167,20 @@ class QuotaMonitorService : Service() {
                         networkMode = latestSession.networkMode
                         statsWindowStartMs = now
                         initialFirebaseBytes = currentUsedBytes
+                        giftAbsorbedWindowBytes = 0L
                         lastTrafficTotalBytes = safeTotalRxTxBytes()
                         saveDeltaPrefsLocked()
                     }
                     isSelfPaused = latestSession.isSelfPaused
                     appQuotas = latestSession.appQuotas
+                    if (latestSession.userGifts.isNotEmpty() || userGifts.isEmpty()) {
+                        val mergedFromSession = mergePreservingLocalGiftProgressLocked(
+                            latestSession.userGifts,
+                            userGifts,
+                            now
+                        )
+                        userGifts = mergedFromSession
+                    }
                     if (latestSession.quotaLimitMb > 0L || latestSession.quotaLimitMb != quotaLimitMb) {
                         quotaLimitMb = latestSession.quotaLimitMb
                     }
@@ -220,6 +243,7 @@ class QuotaMonitorService : Service() {
                 appQuotas = session.appQuotas
                 networkMode = session.networkMode
                 quotaTransfers = session.quotaTransfers
+                userGifts = session.userGifts
                 alertedCycleTs = session.alertedCycleTs
                 alertedThresholdPct = session.alertedThresholdPct
                 val now = System.currentTimeMillis()
@@ -277,6 +301,7 @@ class QuotaMonitorService : Service() {
                                     baseUsedBytes = remoteUsedBytes
                                     pendingDeltaBytes = 0L
                                     initialFirebaseBytes = remoteUsedBytes
+                                    giftAbsorbedWindowBytes = 0L
                                     statsWindowStartMs = now
                                     lastTrafficTotalBytes = safeTotalRxTxBytes()
                                     currentUsedBytes = remoteUsedBytes
@@ -290,6 +315,7 @@ class QuotaMonitorService : Service() {
                                     baseUsedBytes = remoteUsedBytes
                                     pendingDeltaBytes = 0L
                                     initialFirebaseBytes = remoteUsedBytes
+                                    giftAbsorbedWindowBytes = 0L
                                     statsWindowStartMs = now
                                     lastTrafficTotalBytes = safeTotalRxTxBytes()
                                     currentUsedBytes = remoteUsedBytes
@@ -322,6 +348,7 @@ class QuotaMonitorService : Service() {
                                     if (remote.networkMode != networkMode) {
                                         statsWindowStartMs = now
                                         initialFirebaseBytes = currentUsedBytes
+                                        giftAbsorbedWindowBytes = 0L
                                         lastTrafficTotalBytes = safeTotalRxTxBytes()
                                         saveDeltaPrefsLocked()
                                     }
@@ -433,13 +460,102 @@ class QuotaMonitorService : Service() {
                 }
             }
 
-            // 2. Reliable 15-second Wi-Fi measurement & Firebase sync loop
+            // 2. Real-time Firebase listeners for timed Gifts (gifts + user_gifts/{username})
+            launch {
+                firebaseRepo.observeGifts().collect { defs ->
+                    val now = System.currentTimeMillis()
+                    val (updatedGifts, expiredToSync) = stateMutex.withLock {
+                        giftDefinitions = defs
+                        rebuildAndEvaluateGiftsLocked(now)
+                    }
+                    handleGiftSideEffects(updatedGifts, expiredToSync, now)
+                }
+            }
+
+            launch {
+                firebaseRepo.observeUserGifts(activeUsername).collect { remoteStates ->
+                    val now = System.currentTimeMillis()
+                    val (updatedGifts, expiredToSync) = stateMutex.withLock {
+                        rawUserGiftStates = remoteStates
+                        rebuildAndEvaluateGiftsLocked(now)
+                    }
+                    handleGiftSideEffects(updatedGifts, expiredToSync, now)
+                }
+            }
+
+            // 3. Reliable 15-second Wi-Fi measurement & Firebase sync loop
             launch {
                 while (isActive) {
                     delay(MONITOR_LOOP_INTERVAL_MS)
                     measureWifiUsageAndSync(forceFirebaseSync = true)
                 }
             }
+        }
+    }
+
+    private fun mergePreservingLocalGiftProgressLocked(
+        remoteMerged: List<UserGift>,
+        existingLocal: List<UserGift>,
+        nowMs: Long
+    ): List<UserGift> {
+        val localById = existingLocal.associateBy { it.giftId }
+        val adjusted = remoteMerged.map { remote ->
+            val local = localById[remote.giftId]
+            if (local != null &&
+                local.status == GiftStatus.CLAIMED &&
+                remote.status == GiftStatus.CLAIMED &&
+                local.claimedAt == remote.claimedAt
+            ) {
+                remote.copy(remainingMb = minOf(remote.safeRemainingMb, local.safeRemainingMb))
+            } else {
+                remote
+            }
+        }
+        return GiftQuotaEngine.evaluateExpirations(adjusted, nowMs).gifts
+    }
+
+    private fun rebuildAndEvaluateGiftsLocked(nowMs: Long): Pair<List<UserGift>, List<UserGift>> {
+        val merged = GiftQuotaEngine.mergeGiftsForUser(
+            username = activeUsername,
+            definitions = giftDefinitions,
+            userGiftStates = rawUserGiftStates,
+            nowMs = nowMs
+        )
+        val preserved = mergePreservingLocalGiftProgressLocked(merged, userGifts, nowMs)
+        val eval = GiftQuotaEngine.evaluateExpirations(preserved, nowMs)
+        userGifts = eval.gifts
+        eval.newlyExpiredGifts.forEach { expired ->
+            pendingGiftSyncById[expired.giftId] = expired
+        }
+        return eval.gifts to eval.newlyExpiredGifts
+    }
+
+    private suspend fun handleGiftSideEffects(
+        updatedGifts: List<UserGift>,
+        expiredToSync: List<UserGift>,
+        nowMs: Long
+    ) {
+        preferences.updateUserGifts(updatedGifts)
+        notifyUnseenClaimableGifts(updatedGifts, nowMs)
+        if (expiredToSync.isNotEmpty() && activeUsername.isNotBlank()) {
+            firebaseRepo.syncUserGiftStates(activeUsername, expiredToSync)
+        }
+        publishAndEnforceState(forceNotify = true)
+    }
+
+    private fun notifyUnseenClaimableGifts(gifts: List<UserGift>, nowMs: Long) {
+        val notified = trafficPrefs.getStringSet(KEY_NOTIFIED_GIFT_IDS, emptySet())
+            ?.toMutableSet() ?: mutableSetOf()
+        var added = false
+        gifts.filter { it.isClaimable(nowMs) }.forEach { gift ->
+            if (gift.giftId !in notified) {
+                QuotaNotificationHelper.notifyNewGiftAvailable(applicationContext, gift)
+                notified.add(gift.giftId)
+                added = true
+            }
+        }
+        if (added) {
+            trafficPrefs.edit().putStringSet(KEY_NOTIFIED_GIFT_IDS, notified).apply()
         }
     }
 
@@ -455,6 +571,7 @@ class QuotaMonitorService : Service() {
             baseUsedBytes = trafficPrefs.getLong(KEY_BASE_USED_BYTES, sessionUsedBytes).coerceAtLeast(sessionUsedBytes)
             pendingDeltaBytes = trafficPrefs.getLong(KEY_PENDING_DELTA_BYTES, 0L).coerceAtLeast(0L)
             initialFirebaseBytes = trafficPrefs.getLong(KEY_INITIAL_FIREBASE_BYTES, baseUsedBytes).coerceAtLeast(0L)
+            giftAbsorbedWindowBytes = trafficPrefs.getLong(KEY_GIFT_ABSORBED_WINDOW_BYTES, 0L).coerceAtLeast(0L)
             statsWindowStartMs = trafficPrefs.getLong(KEY_STATS_WINDOW_START_MS, nowMs)
             val savedTrafficTotal = trafficPrefs.getLong(KEY_LAST_TRAFFIC_TOTAL, -1L)
 
@@ -463,6 +580,7 @@ class QuotaMonitorService : Service() {
                 baseUsedBytes += pendingDeltaBytes
                 pendingDeltaBytes = 0L
                 initialFirebaseBytes = baseUsedBytes
+                giftAbsorbedWindowBytes = 0L
                 statsWindowStartMs = nowMs
                 lastTrafficTotalBytes = currentTrafficTotal
             } else {
@@ -472,6 +590,7 @@ class QuotaMonitorService : Service() {
             baseUsedBytes = sessionUsedBytes.coerceAtLeast(0L)
             pendingDeltaBytes = 0L
             initialFirebaseBytes = baseUsedBytes
+            giftAbsorbedWindowBytes = 0L
             statsWindowStartMs = nowMs
             lastTrafficTotalBytes = currentTrafficTotal
         }
@@ -485,6 +604,7 @@ class QuotaMonitorService : Service() {
             .putLong(KEY_PENDING_DELTA_BYTES, pendingDeltaBytes)
             .putLong(KEY_LAST_TRAFFIC_TOTAL, lastTrafficTotalBytes)
             .putLong(KEY_INITIAL_FIREBASE_BYTES, initialFirebaseBytes)
+            .putLong(KEY_GIFT_ABSORBED_WINDOW_BYTES, giftAbsorbedWindowBytes)
             .putLong(KEY_STATS_WINDOW_START_MS, statsWindowStartMs)
             .apply()
     }
@@ -497,6 +617,8 @@ class QuotaMonitorService : Service() {
         var topAppsChanged = false
         var appQuotasChanged = false
         var updatedAppQuotasSnapshot: List<AppQuotaRule>? = null
+        var userGiftsChanged = false
+        var updatedUserGiftsSnapshot: List<UserGift>? = null
 
         val (cycleWindowStart, currentNetworkMode, shouldRefreshInstalled) = stateMutex.withLock {
             Triple(
@@ -531,6 +653,16 @@ class QuotaMonitorService : Service() {
             )
         } else {
             emptyMap()
+        }
+
+        val networkWindowBytes = if (hasUsageAccess) {
+            queryUsageBytesViaNetworkStats(
+                startTimeMs = statsWindowStartMs,
+                endTimeMs = now,
+                mode = currentNetworkMode
+            )
+        } else {
+            0L
         }
 
         val alertEvaluation: QuotaAlertEvaluator.EvaluationResult
@@ -581,41 +713,70 @@ class QuotaMonitorService : Service() {
                 }
             }
 
+            // Always evaluate timed gift expirations (claim window & post-claim quota validity)
+            val prevGiftsEncoded = UserGiftsCodec.encode(userGifts)
+            val giftEval = GiftQuotaEngine.evaluateExpirations(userGifts, now)
+            userGifts = giftEval.gifts
+            giftEval.newlyExpiredGifts.forEach { expired ->
+                pendingGiftSyncById[expired.giftId] = expired
+            }
+
             if (isAllowedToCount) {
-                // Primary real-time byte delta via TrafficStats (persisted in SharedPreferences)
-                if (trafficTotal >= 0L) {
-                    if (lastTrafficTotalBytes >= 0L && trafficTotal >= lastTrafficTotalBytes) {
-                        val delta = trafficTotal - lastTrafficTotalBytes
-                        pendingDeltaBytes += delta
+                val trafficDelta = if (trafficTotal >= 0L) {
+                    val delta = if (lastTrafficTotalBytes >= 0L && trafficTotal >= lastTrafficTotalBytes) {
+                        trafficTotal - lastTrafficTotalBytes
+                    } else {
+                        0L
                     }
                     lastTrafficTotalBytes = trafficTotal
-                }
-
-                val trafficTotalBytes = (baseUsedBytes + pendingDeltaBytes).coerceAtLeast(0L)
-
-                // Secondary accuracy cross-check via NetworkStatsManager for active NetworkMode
-                val statsTotalBytes = if (hasUsageAccess) {
-                    val windowBytes = queryUsageBytesViaNetworkStats(
-                        startTimeMs = statsWindowStartMs,
-                        endTimeMs = now,
-                        mode = networkMode
-                    )
-                    (initialFirebaseBytes + windowBytes).coerceAtLeast(0L)
+                    delta
                 } else {
                     0L
                 }
 
-                val prevBytes = currentUsedBytes
-                currentUsedBytes = maxOf(prevBytes, trafficTotalBytes, statsTotalBytes)
-
-                // Keep delta state aligned if NetworkStatsManager captured extra bytes
-                if (currentUsedBytes > trafficTotalBytes) {
-                    pendingDeltaBytes = (currentUsedBytes - baseUsedBytes).coerceAtLeast(0L)
+                val accountedNonGiftWindowBytes = (currentUsedBytes - initialFirebaseBytes).coerceAtLeast(0L)
+                val netStatsUncountedDelta = if (hasUsageAccess) {
+                    (networkWindowBytes - giftAbsorbedWindowBytes - accountedNonGiftWindowBytes)
+                        .coerceAtLeast(0L)
+                } else {
+                    0L
                 }
+
+                val rawDeltaBytes = maxOf(trafficDelta, netStatsUncountedDelta)
+                val prevBytes = currentUsedBytes
+                val prevActiveGiftBytes = userGifts
+                    .filter { it.isActiveQuota(now) }
+                    .sumOf { (it.safeRemainingMb * BYTES_PER_MB).roundToLong() }
+
+                if (rawDeltaBytes > 0L) {
+                    val deduction = GiftQuotaEngine.deductUsageMb(
+                        gifts = userGifts,
+                        deltaMb = rawDeltaBytes.toDouble() / BYTES_PER_MB.toDouble(),
+                        nowMs = now
+                    )
+                    userGifts = deduction.updatedGifts
+                    deduction.modifiedGifts.forEach { modified ->
+                        pendingGiftSyncById[modified.giftId] = modified
+                    }
+
+                    val absorbedBytes = (deduction.absorbedMb * BYTES_PER_MB)
+                        .roundToLong()
+                        .coerceIn(0L, rawDeltaBytes)
+                    giftAbsorbedWindowBytes += absorbedBytes
+                    val nonGiftDeltaBytes = (rawDeltaBytes - absorbedBytes).coerceAtLeast(0L)
+                    pendingDeltaBytes += nonGiftDeltaBytes
+                }
+
+                currentUsedBytes = (baseUsedBytes + pendingDeltaBytes).coerceAtLeast(0L)
                 saveDeltaPrefsLocked()
 
+                val remainingActiveGiftBytes = userGifts
+                    .filter { it.isActiveQuota(now) }
+                    .sumOf { (it.safeRemainingMb * BYTES_PER_MB).roundToLong() }
                 val limitBytes = quotaLimitMb * BYTES_PER_MB
-                if (prevBytes < limitBytes && currentUsedBytes >= limitBytes) {
+                val wasBlocked = prevBytes >= limitBytes && prevActiveGiftBytes <= 0L
+                val isNowBlocked = currentUsedBytes >= limitBytes && remainingActiveGiftBytes <= 0L
+                if (!wasBlocked && isNowBlocked) {
                     crossedLimitNow = true
                 }
             } else {
@@ -624,6 +785,12 @@ class QuotaMonitorService : Service() {
                     lastTrafficTotalBytes = trafficTotal
                     saveDeltaPrefsLocked()
                 }
+            }
+
+            val nextGiftsEncoded = UserGiftsCodec.encode(userGifts)
+            if (nextGiftsEncoded != prevGiftsEncoded) {
+                userGiftsChanged = true
+                updatedUserGiftsSnapshot = userGifts
             }
 
             alertEvaluation = QuotaAlertEvaluator.evaluate(
@@ -650,6 +817,10 @@ class QuotaMonitorService : Service() {
         if (appQuotasChanged && updatedAppQuotasSnapshot != null) {
             preferences.updateAppQuotas(updatedAppQuotasSnapshot)
         }
+        if (userGiftsChanged && updatedUserGiftsSnapshot != null) {
+            preferences.updateUserGifts(updatedUserGiftsSnapshot)
+            notifyUnseenClaimableGifts(updatedUserGiftsSnapshot, now)
+        }
         if (alertStateChanged) {
             preferences.saveAlertState(
                 alertEvaluation.updatedCycleTs,
@@ -666,8 +837,8 @@ class QuotaMonitorService : Service() {
             )
         }
 
-        if (crossedLimitNow || forceFirebaseSync || appQuotasChanged) {
-            syncUsedMbToFirebase(forceImmediate = crossedLimitNow)
+        if (crossedLimitNow || forceFirebaseSync || appQuotasChanged || userGiftsChanged) {
+            syncUsedMbToFirebase(forceImmediate = crossedLimitNow || userGiftsChanged)
         }
     }
 
@@ -725,6 +896,7 @@ class QuotaMonitorService : Service() {
         val appQuotasSnap: List<AppQuotaRule>
         val encodedAppQuotas: String
         val prevSyncedAppQuotas: String
+        val pendingGiftsSnap: List<UserGift>
 
         stateMutex.withLock {
             usernameSnap = activeUsername
@@ -742,6 +914,7 @@ class QuotaMonitorService : Service() {
             appQuotasSnap = appQuotas
             encodedAppQuotas = AppQuotasCodec.encode(appQuotasSnap)
             prevSyncedAppQuotas = lastSyncedAppQuotasEncoded
+            pendingGiftsSnap = pendingGiftSyncById.values.toList()
         }
 
         if (usernameSnap.isBlank()) return
@@ -805,6 +978,21 @@ class QuotaMonitorService : Service() {
             }
         }
 
+        if (pendingGiftsSnap.isNotEmpty()) {
+            anyNetworkAttempt = true
+            val giftsSyncResult = firebaseRepo.syncUserGiftStates(usernameSnap, pendingGiftsSnap)
+            if (giftsSyncResult.isSuccess) {
+                stateMutex.withLock {
+                    pendingGiftsSnap.forEach { synced ->
+                        if (pendingGiftSyncById[synced.giftId] == synced) {
+                            pendingGiftSyncById.remove(synced.giftId)
+                        }
+                    }
+                    lastSyncedUserGiftsEncoded = UserGiftsCodec.encode(userGifts)
+                }
+            }
+        }
+
         if (anyNetworkAttempt) {
             publishAndEnforceState(forceNotify = false)
         }
@@ -824,6 +1012,7 @@ class QuotaMonitorService : Service() {
         val remainingMb = snapshot.remainingMb
         val isBlocked = snapshot.shouldBlockTraffic
         val exceededCount = snapshot.exceededAppQuotaPackages.size
+        val giftRemainingMb = snapshot.activeGiftRemainingMb
         if (forceNotify ||
             remainingMb != lastNotifiedRemainingMb ||
             isBlocked != lastNotifiedBlockedState ||
@@ -832,7 +1021,8 @@ class QuotaMonitorService : Service() {
             snapshot.effectiveBlockedPackages.size != lastNotifiedBlockedPackagesCount ||
             exceededCount != lastNotifiedExceededAppCount ||
             snapshot.networkMode != lastNotifiedNetworkMode ||
-            snapshot.isBypassedByNetworkMode != lastNotifiedBypassState
+            snapshot.isBypassedByNetworkMode != lastNotifiedBypassState ||
+            abs(giftRemainingMb - lastNotifiedGiftMb) >= 0.05
         ) {
             lastNotifiedRemainingMb = remainingMb
             lastNotifiedBlockedState = isBlocked
@@ -842,6 +1032,7 @@ class QuotaMonitorService : Service() {
             lastNotifiedExceededAppCount = exceededCount
             lastNotifiedNetworkMode = snapshot.networkMode
             lastNotifiedBypassState = snapshot.isBypassedByNetworkMode
+            lastNotifiedGiftMb = giftRemainingMb
             QuotaNotificationHelper.notifyMonitorUpdate(applicationContext, snapshot)
         }
     }
@@ -873,7 +1064,8 @@ class QuotaMonitorService : Service() {
             appQuotas = appQuotas,
             installedApps = if (installedApps.isNotEmpty()) installedApps else current.installedApps,
             installedAppsCount = if (installedApps.isNotEmpty()) installedApps.size else current.installedAppsCount,
-            quotaTransfers = quotaTransfers
+            quotaTransfers = quotaTransfers,
+            userGifts = userGifts
         )
         QuotaRuntimeState.update { updated }
         updated

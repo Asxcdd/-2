@@ -254,7 +254,8 @@ data class PersistedSession(
     val alertedCycleTs: Long = 0L,
     val alertedThresholdPct: Int = 0,
     val networkMode: NetworkMode = NetworkMode.ALL,
-    val quotaTransfers: List<QuotaTransferRecord> = emptyList()
+    val quotaTransfers: List<QuotaTransferRecord> = emptyList(),
+    val userGifts: List<UserGift> = emptyList()
 ) {
     val effectiveUsedBytes: Long
         get() = (usedMb.coerceAtLeast(0.0) * BYTES_PER_MB).roundToLong()
@@ -292,7 +293,8 @@ data class QuotaStatusSnapshot(
     val appQuotas: List<AppQuotaRule> = emptyList(),
     val installedApps: List<InstalledAppInfo> = emptyList(),
     val installedAppsCount: Int = 0,
-    val quotaTransfers: List<QuotaTransferRecord> = emptyList()
+    val quotaTransfers: List<QuotaTransferRecord> = emptyList(),
+    val userGifts: List<UserGift> = emptyList()
 ) {
     val effectiveUsedMb: Double
         get() = roundMbTo2Decimals(usedBytes.coerceAtLeast(0L).toDouble() / BYTES_PER_MB.toDouble())
@@ -305,6 +307,34 @@ data class QuotaStatusSnapshot(
 
     val remainingMb: Long
         get() = remainingBytes / BYTES_PER_MB
+
+    fun activeClaimedGifts(nowMs: Long = System.currentTimeMillis()): List<UserGift> =
+        userGifts.filter { it.isActiveQuota(nowMs) }
+
+    fun unclaimedAvailableGifts(nowMs: Long = System.currentTimeMillis()): List<UserGift> =
+        userGifts.filter { it.isClaimable(nowMs) }
+
+    val activeGiftRemainingMb: Double
+        get() {
+            val nowMs = System.currentTimeMillis()
+            return roundMbTo2Decimals(
+                userGifts
+                    .filter { it.isActiveQuota(nowMs) }
+                    .sumOf { it.safeRemainingMb }
+            )
+        }
+
+    val activeGiftRemainingBytes: Long
+        get() = (activeGiftRemainingMb * BYTES_PER_MB).roundToLong().coerceAtLeast(0L)
+
+    val unclaimedGiftsCount: Int
+        get() {
+            val nowMs = System.currentTimeMillis()
+            return userGifts.count { it.isClaimable(nowMs) }
+        }
+
+    val totalEffectiveRemainingBytes: Long
+        get() = remainingBytes + activeGiftRemainingBytes
 
     val isBypassedByNetworkMode: Boolean
         get() = when (networkMode) {
@@ -335,7 +365,7 @@ data class QuotaStatusSnapshot(
 
     val shouldBlockTraffic: Boolean
         get() = !isLoggedIn || !isActive || isSelfPaused ||
-            (!isBypassedByNetworkMode && usedBytes.coerceAtLeast(0L) >= quotaLimitBytes)
+            (!isBypassedByNetworkMode && usedBytes.coerceAtLeast(0L) >= quotaLimitBytes && activeGiftRemainingBytes <= 0L)
 
     val usageFraction: Float
         get() {
@@ -348,7 +378,9 @@ data class QuotaStatusSnapshot(
             !isLoggedIn -> null
             !isActive -> BlockReason.ACCOUNT_DISABLED
             isSelfPaused -> BlockReason.SELF_PAUSED
-            !isBypassedByNetworkMode && usedBytes.coerceAtLeast(0L) >= quotaLimitBytes -> BlockReason.QUOTA_EXCEEDED
+            !isBypassedByNetworkMode &&
+                usedBytes.coerceAtLeast(0L) >= quotaLimitBytes &&
+                activeGiftRemainingBytes <= 0L -> BlockReason.QUOTA_EXCEEDED
             else -> null
         }
 }

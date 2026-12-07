@@ -555,6 +555,292 @@
       color: #fecaca;
     }
 
+    .success-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.6;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: #a7f3d0;
+    }
+
+    /* Mode Switcher & Gifts UI */
+    .top-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid #2b3c58;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mode-pill-btn:hover,
+    .mode-pill-btn.active {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+    }
+
+    .gifts-list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gift-item-card {
+      background: var(--surface);
+      border: 1px solid #293a56;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .gift-item-card.claimable {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: linear-gradient(155deg, rgba(34, 211, 238, 0.08), var(--surface));
+    }
+
+    .gift-item-card.active {
+      border-color: rgba(52, 211, 153, 0.48);
+    }
+
+    .gift-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .gift-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .gift-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gift-badge.active {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--emerald);
+    }
+
+    .gift-badge.expired {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--coral);
+    }
+
+    .gift-msg {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.5;
+    }
+
+    .gift-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .gift-countdown {
+      font-weight: 800;
+      color: var(--amber);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .gift-progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    .gift-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--emerald);
+      transition: width 0.4s ease;
+    }
+
+    .gift-claim-btn {
+      width: 100%;
+      min-height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: var(--cyan);
+      color: #06101c;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .gift-claim-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .gift-delete-btn {
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .admin-select {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    /* Animated Envelope ("ظرف") Claim Modal */
+    .envelope-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 10, 20, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .envelope-modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .envelope-stage {
+      position: relative;
+      width: 220px;
+      height: 175px;
+      margin-top: 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .envelope-letter {
+      position: absolute;
+      bottom: 24px;
+      width: 180px;
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: linear-gradient(150deg, #0f2e47, #13283c);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      transform: translateY(18px) scale(0.86);
+      opacity: 0;
+      transition: transform 0.6s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.4s ease;
+      z-index: 2;
+    }
+
+    .envelope-stage.opened .envelope-letter {
+      transform: translateY(-68px) scale(1);
+      opacity: 1;
+    }
+
+    .envelope-pocket {
+      position: relative;
+      width: 204px;
+      height: 108px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #16304c 0%, #10243a 100%);
+      border: 2px solid rgba(34, 211, 238, 0.6);
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 66px;
+      left: 8px;
+      width: 204px;
+      height: 64px;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: rgba(34, 211, 238, 0.35);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.55s ease;
+      z-index: 4;
+    }
+
+    .envelope-stage.opened .envelope-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -567,6 +853,15 @@
 </head>
 <body>
   <main class="app-shell">
+    <!-- Top Portal / Admin Mode Bar -->
+    <div class="top-mode-bar">
+      <button id="switch-user-portal-btn" class="mode-pill-btn active" type="button">حساب المستخدم</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="switch-admin-gifts-btn" class="mode-pill-btn" type="button">لوحة الإدارة والهدايا</button>
+        <a href="admin.html" class="mode-pill-btn" style="text-decoration:none;">اللوحة الكاملة ↗</a>
+      </div>
+    </div>
+
     <!-- ==================== LOGIN SCREEN ==================== -->
     <section id="login-screen" class="app-shell">
       <div class="login-hero">
@@ -577,7 +872,7 @@
           حماية باقة الواي فاي
         </span>
         <h1 class="login-hero-title">جيجاتك</h1>
-        <p class="login-hero-sub">سجّل الدخول بحسابك لمتابعة الرصيد المتبقي وحالة الباقة لحظياً كل ١٠ ثوانٍ.</p>
+        <p class="login-hero-sub">سجّل الدخول بحسابك لمتابعة الرصيد المتبقي وحالة الباقة والهدايا لحظياً كل ١٠ ثوانٍ.</p>
       </div>
 
       <form id="login-form" class="card login-form-card">
@@ -707,6 +1002,15 @@
         </div>
       </section>
 
+      <!-- User Timed Gifts Card -->
+      <section id="user-gifts-card" class="card info-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h2 class="info-card-title">هدايا الباقة والمناسبات</h2>
+          <span id="user-gifts-summary-badge" class="gift-badge">0 هدية</span>
+        </div>
+        <div id="user-gifts-list" class="gifts-list-stack"></div>
+      </section>
+
       <!-- Sync Info Card -->
       <section class="card info-card">
         <h2 class="info-card-title">محرك القياس والمزامنة</h2>
@@ -736,7 +1040,109 @@
         </div>
       </section>
     </section>
+
+    <!-- ==================== ADMIN GIFTS PANEL (PIN-PROTECTED) ==================== -->
+    <section id="admin-panel-screen" class="app-shell hidden">
+      <!-- Admin PIN Lock -->
+      <form id="idx-admin-lock-form" class="card login-form-card">
+        <h2 class="login-heading">لوحة الإدارة • قسم الهدايا</h2>
+        <p class="login-hero-sub" style="color:var(--muted);">أدخل رمز الإدارة السري (PIN) لإرسال هدايا موقوتة ومتابعة حالتها.</p>
+        <div class="field-group">
+          <label class="field-label" for="idx-admin-pin-input">رمز الإدارة (PIN)</label>
+          <input id="idx-admin-pin-input" class="text-input" type="password" inputmode="numeric" placeholder="أدخل رمز الإدارة" required />
+        </div>
+        <div id="idx-admin-lock-error" class="alert-box hidden"></div>
+        <button class="login-submit-btn" type="submit">دخول لوحة الإدارة</button>
+      </form>
+
+      <!-- Unlocked Admin Gifts Dashboard -->
+      <div id="idx-admin-unlocked" class="app-shell hidden">
+        <div class="card info-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <h2 class="login-heading">إدارة الهدايا (الهدايا الموقوتة)</h2>
+              <p class="info-row-value">إرسال هدية لمستخدم محدد أو لجميع المستخدمين مع مهلة استلام وصلاحية استخدام</p>
+            </div>
+            <button id="idx-admin-lock-btn" class="logout-btn" type="button">قفل</button>
+          </div>
+
+          <form id="idx-send-gift-form" class="login-form-card" style="gap:12px;">
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="idx-gift-target-type">المستلمون</label>
+                <select id="idx-gift-target-type" class="admin-select">
+                  <option value="all">جميع المستخدمين</option>
+                  <option value="user">مستخدم محدد</option>
+                </select>
+              </div>
+              <div id="idx-gift-target-user-wrap" class="field-group hidden">
+                <label class="field-label" for="idx-gift-target-user">اختر المستخدم</label>
+                <select id="idx-gift-target-user" class="admin-select"></select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="idx-gift-title">عنوان الهدية</label>
+              <input id="idx-gift-title" class="text-input" style="direction:rtl; text-align:right;" type="text" placeholder="مثال: هدية نهاية الأسبوع" required />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="idx-gift-occasion">رسالة المناسبة (occasion_message)</label>
+              <input id="idx-gift-occasion" class="text-input" style="direction:rtl; text-align:right;" type="text" placeholder="مثال: كل عام وأنتم بخير! هدية إضافية للباقة" required />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="idx-gift-quota-mb">الكمية (MB)</label>
+                <input id="idx-gift-quota-mb" class="text-input" type="number" min="1" step="1" value="500" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="idx-gift-claim-mins">مهلة الاستلام (دقائق)</label>
+                <input id="idx-gift-claim-mins" class="text-input" type="number" min="1" step="1" value="60" required />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="idx-gift-usage-hours">صلاحية الاستخدام بعد الاستلام (ساعات)</label>
+              <input id="idx-gift-usage-hours" class="text-input" type="number" min="0.5" step="0.5" value="24" required />
+            </div>
+
+            <div id="idx-gift-feedback-err" class="alert-box hidden"></div>
+            <div id="idx-gift-feedback-ok" class="success-box hidden"></div>
+
+            <button id="idx-gift-submit-btn" class="login-submit-btn" type="submit">إرسال الهدية الآن</button>
+          </form>
+        </div>
+
+        <section class="card info-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <h3 class="info-card-title">سجل وحالة الهدايا المرسلة</h3>
+            <span id="idx-admin-gifts-count" class="gift-badge">0 هدية</span>
+          </div>
+          <div id="idx-admin-gifts-list" class="gifts-list-stack"></div>
+        </section>
+      </div>
+    </section>
   </main>
+
+  <!-- Animated Envelope ("ظرف") Claim Modal -->
+  <div id="envelope-modal" class="envelope-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="envelope-modal-card">
+      <div id="envelope-stage" class="envelope-stage">
+        <div class="envelope-letter">
+          <div style="font-size:15px; font-weight:800; color:var(--cyan);">مبروك كسبت 🎉</div>
+          <div id="env-quota-val" style="font-size:21px; font-weight:800; color:#fff; margin-top:2px;">500 MB</div>
+          <div id="env-title-val" style="font-size:12px; color:#cbd5e1; margin-top:2px;">هدية</div>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-pocket"></div>
+      </div>
+
+      <div id="env-occasion-val" class="gift-msg" style="width:100%;"></div>
+      <div id="env-validity-val" style="font-size:12px; color:var(--muted);"></div>
+      <button id="env-close-btn" class="login-submit-btn" type="button">ممتاز، متابعة</button>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -749,11 +1155,20 @@
       // ===================================================================
 
       const SESSION_STORAGE_KEY = 'gigatak_web_session_user';
+      const ADMIN_UNLOCK_KEY = 'gigatak_admin_unlocked';
+      const ADMIN_PIN = '998877';
       const POLL_INTERVAL_MS = 10000;
       const USERNAME_REGEX = /^[a-zA-Z0-9_-]{2,32}$/;
 
       let activeUsername = null;
       let pollTimerId = null;
+      let countdownTimerId = null;
+      let adminPollTimerId = null;
+      let currentPortalMode = 'user';
+      let userGiftsList = [];
+      let adminUsersMap = {};
+      let adminGiftsMap = {};
+      let adminUserGiftsMap = {};
 
       // Login DOM
       const loginScreen = document.getElementById('login-screen');
@@ -792,6 +1207,44 @@
       const tileLimit = document.getElementById('tile-limit');
       const tileRemaining = document.getElementById('tile-remaining');
       const lastUpdatedRow = document.getElementById('last-updated-row');
+
+      // Mode & Gifts DOM
+      const switchUserPortalBtn = document.getElementById('switch-user-portal-btn');
+      const switchAdminGiftsBtn = document.getElementById('switch-admin-gifts-btn');
+      const userGiftsSummaryBadge = document.getElementById('user-gifts-summary-badge');
+      const userGiftsListEl = document.getElementById('user-gifts-list');
+
+      // Envelope Dialog DOM
+      const envelopeModal = document.getElementById('envelope-modal');
+      const envelopeStage = document.getElementById('envelope-stage');
+      const envQuotaVal = document.getElementById('env-quota-val');
+      const envTitleVal = document.getElementById('env-title-val');
+      const envOccasionVal = document.getElementById('env-occasion-val');
+      const envValidityVal = document.getElementById('env-validity-val');
+      const envCloseBtn = document.getElementById('env-close-btn');
+
+      // Admin Panel DOM
+      const adminPanelScreen = document.getElementById('admin-panel-screen');
+      const idxAdminLockForm = document.getElementById('idx-admin-lock-form');
+      const idxAdminPinInput = document.getElementById('idx-admin-pin-input');
+      const idxAdminLockError = document.getElementById('idx-admin-lock-error');
+      const idxAdminUnlocked = document.getElementById('idx-admin-unlocked');
+      const idxAdminLockBtn = document.getElementById('idx-admin-lock-btn');
+
+      const idxSendGiftForm = document.getElementById('idx-send-gift-form');
+      const idxGiftTargetType = document.getElementById('idx-gift-target-type');
+      const idxGiftTargetUserWrap = document.getElementById('idx-gift-target-user-wrap');
+      const idxGiftTargetUser = document.getElementById('idx-gift-target-user');
+      const idxGiftTitle = document.getElementById('idx-gift-title');
+      const idxGiftOccasion = document.getElementById('idx-gift-occasion');
+      const idxGiftQuotaMb = document.getElementById('idx-gift-quota-mb');
+      const idxGiftClaimMins = document.getElementById('idx-gift-claim-mins');
+      const idxGiftUsageHours = document.getElementById('idx-gift-usage-hours');
+      const idxGiftFeedbackErr = document.getElementById('idx-gift-feedback-err');
+      const idxGiftFeedbackOk = document.getElementById('idx-gift-feedback-ok');
+      const idxGiftSubmitBtn = document.getElementById('idx-gift-submit-btn');
+      const idxAdminGiftsCount = document.getElementById('idx-admin-gifts-count');
+      const idxAdminGiftsList = document.getElementById('idx-admin-gifts-list');
 
       // -------------------------------------------------------------------
       // 260-Degree Circular Arc Geometry
@@ -943,11 +1396,18 @@
       // Render Quota Dashboard & Live Notification
       // -------------------------------------------------------------------
       function renderQuota(userId, data) {
+        const now = Date.now();
+        const activeGiftMb = userGiftsList
+          .filter((g) => g.status === 'claimed' && g.remaining_mb > 0 && g.quota_expires_at > now)
+          .reduce((acc, g) => acc + g.remaining_mb, 0);
+
         const limit = Math.max(0, Number(data.quota_limit_mb) || 0);
         const used = Math.max(0, Number(data.used_mb) || 0);
         const isActive = Boolean(data.is_active);
-        const remaining = Math.max(0, limit - used);
-        const isBlocked = !isActive || limit <= 0 || used >= limit;
+        const isSelfPaused = Boolean(data.self_paused);
+        const mainRemaining = Math.max(0, limit - used);
+        const totalRemaining = mainRemaining + activeGiftMb;
+        const isBlocked = !isActive || isSelfPaused || (totalRemaining <= 0);
         const fraction = limit > 0 ? Math.min(1, Math.max(0, used / limit)) : 1;
         const pct = Math.round(fraction * 100);
 
@@ -960,8 +1420,14 @@
         statusPill.className = `status-pill ${stateClass}`.trim();
 
         const statusSentence = isBlocked
-          ? (!isActive ? 'حالة الاتصال: متوقف (الحساب موقوف)' : 'حالة الاتصال: متوقف (انتهت الباقة)')
-          : 'حالة الاتصال: متصل (الإنترنت يعمل)';
+          ? (!isActive
+            ? 'حالة الاتصال: متوقف (الحساب موقوف)'
+            : isSelfPaused
+              ? 'حالة الاتصال: متوقف مؤقتاً (إيقاف ذاتي)'
+              : 'حالة الاتصال: متوقف (انتهت الباقة)')
+          : activeGiftMb > 0 && mainRemaining <= 0
+            ? `متصل برصيد الهدايا (+${formatMbValue(activeGiftMb)})`
+            : 'حالة الاتصال: متصل (الإنترنت يعمل)';
 
         headerStatusText.textContent = statusSentence;
         headerStatusText.style.color = colorHex;
@@ -971,12 +1437,14 @@
         gaugeProgressPath.style.strokeDashoffset = `${dashOffset.toFixed(2)}`;
         gaugeProgressPath.style.stroke = colorHex;
 
-        const remainingStr = isBlocked ? '0.00 MB' : formatMbValue(remaining);
+        const remainingStr = isBlocked ? '0.00 MB' : formatMbValue(totalRemaining);
         const usedStr = formatMbValue(used);
         const limitStr = formatLimitValue(limit);
 
         gaugeRemaining.textContent = remainingStr;
-        gaugePercent.textContent = `المستهلك ${pct}%`;
+        gaugePercent.textContent = activeGiftMb > 0
+          ? `هدايا نشطة: +${formatMbValue(activeGiftMb)}`
+          : `المستهلك ${pct}%`;
         gaugePercent.style.color = colorHex;
 
         tileUsed.textContent = usedStr;
@@ -1009,22 +1477,284 @@
         updateSystemNotification(nTitle, nDetail);
       }
 
+      function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        if (hrs > 0) {
+          return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function mergeUserGifts(username, globalGifts, perUserMap) {
+        const now = Date.now();
+        const byId = new Map();
+
+        if (perUserMap && typeof perUserMap === 'object') {
+          Object.entries(perUserMap).forEach(([key, raw]) => {
+            if (!raw || typeof raw !== 'object') return;
+            const id = String(raw.gift_id || key).trim();
+            const def = (globalGifts && globalGifts[id]) || {};
+            const claimExpiresAt = Number(raw.claim_expires_at || def.claim_expires_at) || 0;
+            const quotaExpiresAt = Number(raw.quota_expires_at) || 0;
+            const quotaMb = Math.max(0, Number(raw.quota_mb || def.quota_mb) || 0);
+            let remainingMb = Math.max(0, Math.min(quotaMb, Number(raw.remaining_mb) || 0));
+            let status = String(raw.status || 'unclaimed').toLowerCase();
+            if (status === 'unclaimed' && claimExpiresAt > 0 && now > claimExpiresAt) {
+              status = 'expired';
+              remainingMb = 0;
+            } else if (status === 'claimed' && quotaExpiresAt > 0 && now >= quotaExpiresAt) {
+              status = 'quota_expired';
+              remainingMb = 0;
+            } else if (status === 'claimed' && remainingMb <= 0) {
+              status = 'consumed';
+              remainingMb = 0;
+            }
+            byId.set(id, {
+              gift_id: id,
+              title: String(raw.title || def.title || 'هدية باقة'),
+              occasion_message: String(raw.occasion_message || def.occasion_message || ''),
+              quota_mb: quotaMb,
+              claim_duration_minutes: Math.max(1, Number(raw.claim_duration_minutes || def.claim_duration_minutes) || 60),
+              usage_duration_hours: Math.max(0.01, Number(raw.usage_duration_hours || def.usage_duration_hours) || 24),
+              created_at: Number(raw.created_at || def.created_at) || 0,
+              claim_expires_at: claimExpiresAt,
+              claimed_at: Number(raw.claimed_at) || 0,
+              quota_expires_at: quotaExpiresAt,
+              remaining_mb: remainingMb,
+              status,
+            });
+          });
+        }
+
+        if (globalGifts && typeof globalGifts === 'object') {
+          Object.entries(globalGifts).forEach(([id, def]) => {
+            if (!def || typeof def !== 'object' || byId.has(id)) return;
+            const tType = String(def.target_type || 'user').toLowerCase();
+            const tUser = String(def.target_user || '').trim();
+            if (tType !== 'all' && tUser !== username) return;
+            const claimExpiresAt = Number(def.claim_expires_at) || 0;
+            const quotaMb = Math.max(0, Number(def.quota_mb) || 0);
+            if (quotaMb <= 0) return;
+            byId.set(id, {
+              gift_id: id,
+              title: String(def.title || 'هدية باقة'),
+              occasion_message: String(def.occasion_message || ''),
+              quota_mb: quotaMb,
+              claim_duration_minutes: Math.max(1, Number(def.claim_duration_minutes) || 60),
+              usage_duration_hours: Math.max(0.01, Number(def.usage_duration_hours) || 24),
+              created_at: Number(def.created_at) || 0,
+              claim_expires_at: claimExpiresAt,
+              claimed_at: 0,
+              quota_expires_at: 0,
+              remaining_mb: 0,
+              status: claimExpiresAt > 0 && now > claimExpiresAt ? 'expired' : 'unclaimed',
+            });
+          });
+        }
+
+        return Array.from(byId.values()).sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+      }
+
+      function renderUserGifts() {
+        const now = Date.now();
+        const claimable = userGiftsList.filter((g) => g.status === 'unclaimed' && g.claim_expires_at >= now);
+        const active = userGiftsList.filter((g) => g.status === 'claimed' && g.remaining_mb > 0 && g.quota_expires_at > now);
+
+        userGiftsSummaryBadge.textContent = claimable.length > 0
+          ? `${claimable.length} متاحة للاستلام`
+          : active.length > 0
+            ? `${active.length} نشطة`
+            : `${userGiftsList.length} هدية`;
+
+        userGiftsListEl.replaceChildren();
+        if (userGiftsList.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'info-row-value';
+          empty.textContent = 'لا توجد هدايا مرسلة لحسابك حالياً.';
+          userGiftsListEl.appendChild(empty);
+          return;
+        }
+
+        userGiftsList.forEach((gift) => {
+          const isClaimable = gift.status === 'unclaimed' && gift.claim_expires_at >= now;
+          const isActive = gift.status === 'claimed' && gift.remaining_mb > 0 && gift.quota_expires_at > now;
+
+          const card = document.createElement('div');
+          card.className = `gift-item-card ${isClaimable ? 'claimable' : isActive ? 'active' : ''}`.trim();
+
+          const head = document.createElement('div');
+          head.className = 'gift-head-row';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'gift-title';
+          titleEl.textContent = `${gift.title} (+${formatMbValue(gift.quota_mb)})`;
+
+          const badge = document.createElement('span');
+          badge.className = `gift-badge ${isActive ? 'active' : (!isClaimable ? 'expired' : '')}`.trim();
+          badge.textContent = isClaimable
+            ? 'متاحة للاستلام'
+            : isActive
+              ? 'نشطة'
+              : gift.status === 'consumed'
+                ? 'مستهلكة'
+                : 'منتهية';
+
+          head.append(titleEl, badge);
+          card.appendChild(head);
+
+          if (gift.occasion_message) {
+            const msg = document.createElement('div');
+            msg.className = 'gift-msg';
+            msg.textContent = gift.occasion_message;
+            card.appendChild(msg);
+          }
+
+          if (isClaimable) {
+            const meta = document.createElement('div');
+            meta.className = 'gift-meta-row';
+            const label = document.createElement('span');
+            label.textContent = `صالحة ${gift.usage_duration_hours} ساعة بعد الاستلام • تنتهي خلال:`;
+            const cd = document.createElement('span');
+            cd.className = 'gift-countdown live-cd-span';
+            cd.setAttribute('data-expires-at', String(gift.claim_expires_at));
+            cd.setAttribute('data-expired-text', 'انتهت المهلة');
+            cd.textContent = formatCountdown(gift.claim_expires_at - now);
+            meta.append(label, cd);
+            card.appendChild(meta);
+
+            const claimBtn = document.createElement('button');
+            claimBtn.type = 'button';
+            claimBtn.className = 'gift-claim-btn';
+            claimBtn.textContent = 'استلام الهدية الآن';
+            claimBtn.addEventListener('click', () => claimUserGift(gift, claimBtn));
+            card.appendChild(claimBtn);
+          } else if (isActive) {
+            const pctLeft = gift.quota_mb > 0 ? Math.max(0, Math.min(100, (gift.remaining_mb / gift.quota_mb) * 100)) : 0;
+            const meta = document.createElement('div');
+            meta.className = 'gift-meta-row';
+            const remTxt = document.createElement('span');
+            remTxt.textContent = `المتبقي: ${formatMbValue(gift.remaining_mb)} من ${formatMbValue(gift.quota_mb)}`;
+            const cd = document.createElement('span');
+            cd.className = 'gift-countdown live-cd-span';
+            cd.setAttribute('data-expires-at', String(gift.quota_expires_at));
+            cd.setAttribute('data-expired-text', 'انتهت الصلاحية');
+            cd.textContent = formatCountdown(gift.quota_expires_at - now);
+            meta.append(remTxt, cd);
+
+            const track = document.createElement('div');
+            track.className = 'gift-progress-track';
+            const fill = document.createElement('div');
+            fill.className = 'gift-progress-fill';
+            fill.style.width = `${pctLeft.toFixed(1)}%`;
+            track.appendChild(fill);
+
+            card.append(meta, track);
+          }
+
+          userGiftsListEl.appendChild(card);
+        });
+      }
+
+      async function claimUserGift(gift, btn) {
+        if (!activeUsername) return;
+        const now = Date.now();
+        if (gift.claim_expires_at > 0 && now > gift.claim_expires_at) {
+          showDashboardError('انتهت مهلة استلام هذه الهدية.');
+          fetchQuota();
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'جاري الاستلام...';
+        try {
+          const claimedAt = Date.now();
+          const quotaExpiresAt = claimedAt + Math.round(gift.usage_duration_hours * 3600000);
+          const payload = {
+            gift_id: gift.gift_id,
+            title: gift.title,
+            occasion_message: gift.occasion_message,
+            quota_mb: gift.quota_mb,
+            claim_duration_minutes: gift.claim_duration_minutes,
+            usage_duration_hours: gift.usage_duration_hours,
+            created_at: gift.created_at,
+            claim_expires_at: gift.claim_expires_at,
+            claimed_at: claimedAt,
+            quota_expires_at: quotaExpiresAt,
+            remaining_mb: gift.quota_mb,
+            status: 'claimed',
+          };
+          const url = `${FIREBASE_DB_URL.replace(/\/+$/, '')}/user_gifts/${encodeURIComponent(activeUsername)}/${encodeURIComponent(gift.gift_id)}.json`;
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          openEnvelopeReveal(payload);
+          await fetchQuota();
+        } catch (_err) {
+          showDashboardError('تعذر استلام الهدية. تأكد من الاتصال بالإنترنت.');
+          btn.disabled = false;
+          btn.textContent = 'استلام الهدية الآن';
+        }
+      }
+
+      function openEnvelopeReveal(gift) {
+        envQuotaVal.textContent = `+${formatMbValue(gift.quota_mb)}`;
+        envTitleVal.textContent = gift.title;
+        envOccasionVal.textContent = gift.occasion_message || 'تمت إضافة الهدية بنجاح!';
+        envValidityVal.textContent = `صالحة للاستخدام لمدة ${gift.usage_duration_hours} ساعة • يتم الخصم منها أولاً`;
+        envelopeStage.classList.remove('opened');
+        envelopeModal.classList.remove('hidden');
+        setTimeout(() => {
+          envelopeStage.classList.add('opened');
+        }, 120);
+      }
+
+      envCloseBtn.addEventListener('click', () => {
+        envelopeModal.classList.add('hidden');
+      });
+
+      function tickAllCountdowns() {
+        const now = Date.now();
+        document.querySelectorAll('.live-cd-span').forEach((el) => {
+          const ts = Number(el.getAttribute('data-expires-at')) || 0;
+          const prefix = el.getAttribute('data-prefix') || '';
+          const expiredTxt = el.getAttribute('data-expired-text') || 'انتهت المهلة';
+          if (ts <= 0) return;
+          const diff = ts - now;
+          el.textContent = diff <= 0 ? expiredTxt : `${prefix}${formatCountdown(diff)}`;
+        });
+      }
+
       async function fetchQuota() {
         if (!activeUsername || !USERNAME_REGEX.test(activeUsername)) {
           return;
         }
         try {
-          const res = await fetch(userEndpoint(activeUsername), { cache: 'no-store' });
-          if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
+          const base = FIREBASE_DB_URL.replace(/\/+$/, '');
+          const [userRes, giftsRes, ugRes] = await Promise.all([
+            fetch(userEndpoint(activeUsername), { cache: 'no-store' }),
+            fetch(`${base}/gifts.json`, { cache: 'no-store' }),
+            fetch(`${base}/user_gifts/${encodeURIComponent(activeUsername)}.json`, { cache: 'no-store' }),
+          ]);
+          if (!userRes.ok) {
+            throw new Error(`HTTP ${userRes.status}`);
           }
-          const data = await res.json();
+          const data = await userRes.json();
           if (!data || typeof data !== 'object') {
             logoutToLogin('تم حذف هذا الحساب أو لم يعد موجوداً.');
             return;
           }
+          const gData = giftsRes.ok ? await giftsRes.json() : {};
+          const ugData = ugRes.ok ? await ugRes.json() : {};
+          userGiftsList = mergeUserGifts(activeUsername, gData, ugData);
+
           hideDashboardError();
           renderQuota(activeUsername, data);
+          renderUserGifts();
         } catch (_err) {
           notifTitle.textContent = 'تعذر تحديث البيانات';
           notifDetail.textContent = 'سيتم إعادة المحاولة تلقائياً خلال ١٠ ثوانٍ...';
@@ -1098,8 +1828,320 @@
       });
 
       // -------------------------------------------------------------------
+      // Portal Mode Switching & Admin Gifts Panel (الهدايا)
+      // -------------------------------------------------------------------
+      function setPortalMode(mode) {
+        currentPortalMode = mode === 'admin' ? 'admin' : 'user';
+        const isAdmin = currentPortalMode === 'admin';
+        switchUserPortalBtn.classList.toggle('active', !isAdmin);
+        switchAdminGiftsBtn.classList.toggle('active', isAdmin);
+
+        if (isAdmin) {
+          loginScreen.classList.add('hidden');
+          dashboardScreen.classList.add('hidden');
+          adminPanelScreen.classList.remove('hidden');
+          if (sessionStorage.getItem(ADMIN_UNLOCK_KEY) === 'true') {
+            unlockIdxAdmin();
+          }
+        } else {
+          adminPanelScreen.classList.add('hidden');
+          stopAdminPolling();
+          if (activeUsername) {
+            dashboardScreen.classList.remove('hidden');
+            loginScreen.classList.add('hidden');
+          } else {
+            loginScreen.classList.remove('hidden');
+            dashboardScreen.classList.add('hidden');
+          }
+        }
+      }
+
+      switchUserPortalBtn.addEventListener('click', () => setPortalMode('user'));
+      switchAdminGiftsBtn.addEventListener('click', () => setPortalMode('admin'));
+
+      function unlockIdxAdmin() {
+        sessionStorage.setItem(ADMIN_UNLOCK_KEY, 'true');
+        idxAdminLockForm.classList.add('hidden');
+        idxAdminUnlocked.classList.remove('hidden');
+        idxAdminLockError.classList.add('hidden');
+        fetchAdminGiftsData();
+        stopAdminPolling();
+        adminPollTimerId = setInterval(fetchAdminGiftsData, 6000);
+      }
+
+      function lockIdxAdmin() {
+        sessionStorage.removeItem(ADMIN_UNLOCK_KEY);
+        stopAdminPolling();
+        idxAdminUnlocked.classList.add('hidden');
+        idxAdminLockForm.classList.remove('hidden');
+        idxAdminPinInput.value = '';
+      }
+
+      function stopAdminPolling() {
+        if (adminPollTimerId !== null) {
+          clearInterval(adminPollTimerId);
+          adminPollTimerId = null;
+        }
+      }
+
+      idxAdminLockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (idxAdminPinInput.value.trim() === ADMIN_PIN) {
+          unlockIdxAdmin();
+        } else {
+          idxAdminLockError.textContent = 'رمز الإدارة غير صحيح.';
+          idxAdminLockError.classList.remove('hidden');
+        }
+      });
+
+      idxAdminLockBtn.addEventListener('click', lockIdxAdmin);
+
+      idxGiftTargetType.addEventListener('change', () => {
+        idxGiftTargetUserWrap.classList.toggle('hidden', idxGiftTargetType.value !== 'user');
+      });
+
+      async function fetchAdminGiftsData() {
+        const base = FIREBASE_DB_URL.replace(/\/+$/, '');
+        try {
+          const [usersRes, giftsRes, ugRes] = await Promise.all([
+            fetch(`${base}/users.json`, { cache: 'no-store' }),
+            fetch(`${base}/gifts.json`, { cache: 'no-store' }),
+            fetch(`${base}/user_gifts.json`, { cache: 'no-store' }),
+          ]);
+          if (usersRes.ok) {
+            const u = await usersRes.json();
+            adminUsersMap = (u && typeof u === 'object') ? u : {};
+          }
+          if (giftsRes.ok) {
+            const g = await giftsRes.json();
+            adminGiftsMap = (g && typeof g === 'object') ? g : {};
+          }
+          if (ugRes.ok) {
+            const ug = await ugRes.json();
+            adminUserGiftsMap = (ug && typeof ug === 'object') ? ug : {};
+          }
+          populateIdxTargetUsers();
+          renderIdxAdminGifts();
+        } catch (_err) {
+          // Transient polling error ignored cleanly
+        }
+      }
+
+      function populateIdxTargetUsers() {
+        const prev = idxGiftTargetUser.value;
+        const users = Object.keys(adminUsersMap).filter((u) => USERNAME_REGEX.test(u)).sort();
+        idxGiftTargetUser.replaceChildren();
+        if (users.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'لا يوجد مستخدمون';
+          idxGiftTargetUser.appendChild(opt);
+          return;
+        }
+        users.forEach((u) => {
+          const opt = document.createElement('option');
+          opt.value = u;
+          opt.textContent = u;
+          idxGiftTargetUser.appendChild(opt);
+        });
+        if (users.includes(prev)) {
+          idxGiftTargetUser.value = prev;
+        }
+      }
+
+      function renderIdxAdminGifts() {
+        const now = Date.now();
+        const entries = Object.entries(adminGiftsMap)
+          .filter(([, g]) => g && typeof g === 'object')
+          .sort(([, a], [, b]) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0));
+
+        idxAdminGiftsCount.textContent = `${entries.length} هدية`;
+        idxAdminGiftsList.replaceChildren();
+        if (entries.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'info-row-value';
+          empty.textContent = 'لا توجد هدايا مرسلة حتى الآن.';
+          idxAdminGiftsList.appendChild(empty);
+          return;
+        }
+
+        entries.forEach(([giftId, def]) => {
+          const title = String(def.title || 'هدية باقة');
+          const occasionMessage = String(def.occasion_message || '');
+          const quotaMb = Math.max(0, Number(def.quota_mb) || 0);
+          const targetType = String(def.target_type || 'user').toLowerCase();
+          const targetUser = String(def.target_user || '').trim();
+          const claimExpiresAt = Number(def.claim_expires_at) || 0;
+          const usageHours = Math.max(0.01, Number(def.usage_duration_hours) || 24);
+
+          const recipients = new Map();
+          if (targetType === 'all') {
+            Object.keys(adminUsersMap).forEach((u) => {
+              if (USERNAME_REGEX.test(u)) recipients.set(u, null);
+            });
+          } else if (USERNAME_REGEX.test(targetUser)) {
+            recipients.set(targetUser, null);
+          }
+          Object.entries(adminUserGiftsMap).forEach(([u, map]) => {
+            if (map && typeof map === 'object' && map[giftId]) {
+              recipients.set(u, map[giftId]);
+            }
+          });
+
+          let hasClaimable = false;
+          let hasActive = false;
+          recipients.forEach((st) => {
+            const status = st ? String(st.status || 'unclaimed').toLowerCase() : 'unclaimed';
+            const remMb = st ? Math.max(0, Number(st.remaining_mb) || 0) : 0;
+            const qExp = st ? Number(st.quota_expires_at) || 0 : 0;
+            if (status === 'unclaimed' && claimExpiresAt >= now) hasClaimable = true;
+            if (status === 'claimed' && remMb > 0 && qExp > now) hasActive = true;
+          });
+
+          const card = document.createElement('div');
+          card.className = `gift-item-card ${hasClaimable ? 'claimable' : hasActive ? 'active' : ''}`.trim();
+
+          const head = document.createElement('div');
+          head.className = 'gift-head-row';
+          const tEl = document.createElement('div');
+          tEl.className = 'gift-title';
+          tEl.textContent = `${title} • +${formatMbValue(quotaMb)}`;
+          const badge = document.createElement('span');
+          badge.className = `gift-badge ${hasActive ? 'active' : (!hasClaimable ? 'expired' : '')}`.trim();
+          badge.textContent = hasClaimable ? 'متاحة للاستلام' : hasActive ? 'نشطة' : 'منتهية';
+          head.append(tEl, badge);
+          card.appendChild(head);
+
+          if (occasionMessage) {
+            const msg = document.createElement('div');
+            msg.className = 'gift-msg';
+            msg.textContent = occasionMessage;
+            card.appendChild(msg);
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'gift-meta-row';
+          const targetTxt = document.createElement('span');
+          targetTxt.textContent = `${targetType === 'all' ? 'الجميع' : targetUser} • ${usageHours} س`;
+          const cd = document.createElement('span');
+          cd.className = 'gift-countdown live-cd-span';
+          cd.setAttribute('data-expires-at', String(claimExpiresAt));
+          cd.setAttribute('data-prefix', 'استلام خلال: ');
+          cd.setAttribute('data-expired-text', 'انتهت مهلة الاستلام');
+          cd.textContent = claimExpiresAt > now ? `استلام خلال: ${formatCountdown(claimExpiresAt - now)}` : 'انتهت مهلة الاستلام';
+          meta.append(targetTxt, cd);
+          card.appendChild(meta);
+
+          const foot = document.createElement('div');
+          foot.style.display = 'flex';
+          foot.style.justifyContent = 'flex-end';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'gift-delete-btn';
+          delBtn.textContent = 'حذف';
+          delBtn.addEventListener('click', async () => {
+            const patch = {};
+            patch[`gifts/${giftId}`] = null;
+            recipients.forEach((_v, u) => {
+              if (USERNAME_REGEX.test(u)) patch[`user_gifts/${u}/${giftId}`] = null;
+            });
+            await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/.json`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(patch),
+            });
+            fetchAdminGiftsData();
+          });
+          foot.appendChild(delBtn);
+          card.appendChild(foot);
+
+          idxAdminGiftsList.appendChild(card);
+        });
+      }
+
+      idxSendGiftForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        idxGiftFeedbackErr.classList.add('hidden');
+        idxGiftFeedbackOk.classList.add('hidden');
+
+        const targetType = idxGiftTargetType.value === 'user' ? 'user' : 'all';
+        const targetUser = targetType === 'user' ? idxGiftTargetUser.value.trim() : '';
+        const title = idxGiftTitle.value.trim();
+        const occasionMessage = idxGiftOccasion.value.trim();
+        const quotaMb = Math.round((Number(idxGiftQuotaMb.value) || 0) * 100) / 100;
+        const claimMinutes = Math.round(Number(idxGiftClaimMins.value) || 0);
+        const usageHours = Math.round((Number(idxGiftUsageHours.value) || 0) * 100) / 100;
+
+        const recipients = targetType === 'all'
+          ? Object.keys(adminUsersMap).filter((u) => USERNAME_REGEX.test(u))
+          : (USERNAME_REGEX.test(targetUser) ? [targetUser] : []);
+
+        if (!title || quotaMb <= 0 || claimMinutes < 1 || usageHours <= 0 || recipients.length === 0) {
+          idxGiftFeedbackErr.textContent = 'تأكد من تعبئة كافة الحقول ووجود مستخدمين مستهدفين.';
+          idxGiftFeedbackErr.classList.remove('hidden');
+          return;
+        }
+
+        const now = Date.now();
+        const claimExpiresAt = now + claimMinutes * 60000;
+        const giftId = `gift_${now}_${Math.floor(1000 + Math.random() * 9000)}`;
+        const patch = {};
+        patch[`gifts/${giftId}`] = {
+          id: giftId,
+          title,
+          occasion_message: occasionMessage,
+          quota_mb: quotaMb,
+          target_type: targetType,
+          target_user: targetUser,
+          claim_duration_minutes: claimMinutes,
+          usage_duration_hours: usageHours,
+          created_at: now,
+          claim_expires_at: claimExpiresAt,
+        };
+        recipients.forEach((u) => {
+          patch[`user_gifts/${u}/${giftId}`] = {
+            gift_id: giftId,
+            title,
+            occasion_message: occasionMessage,
+            quota_mb: quotaMb,
+            claim_duration_minutes: claimMinutes,
+            usage_duration_hours: usageHours,
+            created_at: now,
+            claim_expires_at: claimExpiresAt,
+            claimed_at: 0,
+            quota_expires_at: 0,
+            remaining_mb: 0,
+            status: 'unclaimed',
+          };
+        });
+
+        idxGiftSubmitBtn.disabled = true;
+        idxGiftSubmitBtn.textContent = 'جاري الإرسال...';
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          idxGiftTitle.value = '';
+          idxGiftOccasion.value = '';
+          idxGiftFeedbackOk.textContent = 'تم إرسال الهدية الموقوتة بنجاح!';
+          idxGiftFeedbackOk.classList.remove('hidden');
+          await fetchAdminGiftsData();
+        } catch (_err) {
+          idxGiftFeedbackErr.textContent = 'تعذر إرسال الهدية إلى Firebase.';
+          idxGiftFeedbackErr.classList.remove('hidden');
+        } finally {
+          idxGiftSubmitBtn.disabled = false;
+          idxGiftSubmitBtn.textContent = 'إرسال الهدية الآن';
+        }
+      });
+
+      // -------------------------------------------------------------------
       // Initial Bootstrap
       // -------------------------------------------------------------------
+      countdownTimerId = setInterval(tickAllCountdowns, 1000);
       const savedUser = (localStorage.getItem(SESSION_STORAGE_KEY) || '').trim();
       const urlUser = (new URLSearchParams(window.location.search).get('user') || '').trim();
 

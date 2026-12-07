@@ -42,6 +42,7 @@ class QuotaPreferences(private val context: Context) {
         val QUOTA_TRANSFERS_SERIALIZED = stringPreferencesKey("quota_transfers_serialized")
         val IS_SELF_PAUSED = booleanPreferencesKey("self_paused")
         val APP_QUOTAS_SERIALIZED = stringPreferencesKey("app_quotas_serialized")
+        val USER_GIFTS_SERIALIZED = stringPreferencesKey("user_gifts_serialized")
     }
 
     val appearanceFlow: Flow<AppearancePreferences> = context.quotaDataStore.data.map { prefs ->
@@ -70,7 +71,8 @@ class QuotaPreferences(private val context: Context) {
             alertedCycleTs = prefs[Keys.ALERTED_CYCLE_TS] ?: 0L,
             alertedThresholdPct = prefs[Keys.ALERTED_THRESHOLD_PCT] ?: 0,
             networkMode = NetworkMode.fromId(prefs[Keys.NETWORK_MODE_ID]),
-            quotaTransfers = QuotaTransfersCodec.decode(prefs[Keys.QUOTA_TRANSFERS_SERIALIZED])
+            quotaTransfers = QuotaTransfersCodec.decode(prefs[Keys.QUOTA_TRANSFERS_SERIALIZED]),
+            userGifts = UserGiftsCodec.decode(prefs[Keys.USER_GIFTS_SERIALIZED])
         )
     }
 
@@ -169,6 +171,12 @@ class QuotaPreferences(private val context: Context) {
     suspend fun updateAppQuotas(appQuotas: List<AppQuotaRule>) {
         context.quotaDataStore.edit { prefs ->
             prefs[Keys.APP_QUOTAS_SERIALIZED] = AppQuotasCodec.encode(appQuotas)
+        }
+    }
+
+    suspend fun updateUserGifts(userGifts: List<UserGift>) {
+        context.quotaDataStore.edit { prefs ->
+            prefs[Keys.USER_GIFTS_SERIALIZED] = UserGiftsCodec.encode(userGifts)
         }
     }
 

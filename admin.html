@@ -174,63 +174,256 @@
     </header>
 
     <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
-      <!-- KPI Summary Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي المستخدمين</p>
-          <p id="stat-total-users" class="text-2xl font-extrabold mt-1 tabular-nums">0</p>
-        </div>
-        <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">نشط (النت يعمل)</p>
-          <p id="stat-active-users" class="text-2xl font-extrabold text-emerald-500 mt-1 tabular-nums">0</p>
-        </div>
-        <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">متوقف / منتهي</p>
-          <p id="stat-blocked-users" class="text-2xl font-extrabold text-rose-500 mt-1 tabular-nums">0</p>
-        </div>
-        <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي الاستهلاك</p>
-          <p id="stat-total-used" class="text-2xl font-extrabold text-cyan-500 mt-1 tabular-nums">0 MB</p>
+      <!-- Top Section Tabs: Users | Gifts -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <button
+            id="admin-tab-users-btn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold px-4 py-2 text-sm transition"
+          >
+            <span>المستخدمون</span>
+            <span id="tab-users-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-950/15 tabular-nums">0</span>
+          </button>
+          <button
+            id="admin-tab-gifts-btn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold px-4 py-2 text-sm transition"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+            </svg>
+            <span>الهدايا</span>
+            <span id="tab-gifts-count" class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 tabular-nums">0</span>
+          </button>
         </div>
       </div>
 
-      <!-- Search Bar -->
-      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div class="relative flex-1 max-w-md">
-          <input
-            id="search-input"
-            type="text"
-            placeholder="ابحث باسم المستخدم..."
-            class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
-          />
-          <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+      <!-- Users Tab Panel -->
+      <div id="users-tab-panel" class="space-y-6">
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي المستخدمين</p>
+            <p id="stat-total-users" class="text-2xl font-extrabold mt-1 tabular-nums">0</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">نشط (النت يعمل)</p>
+            <p id="stat-active-users" class="text-2xl font-extrabold text-emerald-500 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">متوقف / منتهي</p>
+            <p id="stat-blocked-users" class="text-2xl font-extrabold text-rose-500 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي الاستهلاك</p>
+            <p id="stat-total-used" class="text-2xl font-extrabold text-cyan-500 mt-1 tabular-nums">0 MB</p>
+          </div>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          يتم تطبيق التغييرات فوراً على أجهزة الأندرويد والكمبيوتر المتصلة بنفس الحساب.
-        </p>
+
+        <!-- Search Bar -->
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div class="relative flex-1 max-w-md">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="ابحث باسم المستخدم..."
+              class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            يتم تطبيق التغييرات فوراً على أجهزة الأندرويد والكمبيوتر المتصلة بنفس الحساب.
+          </p>
+        </div>
+
+        <!-- Users Grid -->
+        <div id="users-loading" class="py-16 text-center text-slate-500 dark:text-slate-400">
+          <div class="w-10 h-10 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mx-auto mb-3"></div>
+          <p class="text-sm font-semibold">جاري تحميل حسابات العائلة...</p>
+        </div>
+
+        <div id="users-empty" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
+          <p class="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">لا يوجد مستخدمون حالياً</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">ابدأ بإضافة أول مستخدم لمتابعة استهلاك الواي فاي والكمبيوتر.</p>
+          <button
+            id="empty-add-user-btn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold px-5 py-2.5 text-sm"
+          >
+            إضافة مستخدم جديد
+          </button>
+        </div>
+
+        <div id="users-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
       </div>
 
-      <!-- Users Grid -->
-      <div id="users-loading" class="py-16 text-center text-slate-500 dark:text-slate-400">
-        <div class="w-10 h-10 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mx-auto mb-3"></div>
-        <p class="text-sm font-semibold">جاري تحميل حسابات العائلة...</p>
-      </div>
+      <!-- Gifts Tab Panel (الهدايا) -->
+      <div id="gifts-tab-panel" class="hidden space-y-6">
+        <!-- Gifts KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي الهدايا</p>
+            <p id="gifts-stat-total" class="text-2xl font-extrabold mt-1 tabular-nums">0</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">متاحة للاستلام</p>
+            <p id="gifts-stat-claimable" class="text-2xl font-extrabold text-cyan-500 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">نشطة لدى مستلمين</p>
+            <p id="gifts-stat-active" class="text-2xl font-extrabold text-emerald-500 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">منتهية / مستهلكة</p>
+            <p id="gifts-stat-expired" class="text-2xl font-extrabold text-rose-500 mt-1 tabular-nums">0</p>
+          </div>
+        </div>
 
-      <div id="users-empty" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
-        <p class="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">لا يوجد مستخدمون حالياً</p>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">ابدأ بإضافة أول مستخدم لمتابعة استهلاك الواي فاي والكمبيوتر.</p>
-        <button
-          id="empty-add-user-btn"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold px-5 py-2.5 text-sm"
-        >
-          إضافة مستخدم جديد
-        </button>
-      </div>
+        <!-- Send New Timed Gift Form -->
+        <section class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">إرسال هدية موقوتة جديدة</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">يصل إشعار فوري للمستلمين لفتح الظرف واستلام الهدية قبل انتهاء مهلة الاستلام، ويُخصم استهلاكهم من الهدية أولاً.</p>
+            </div>
+          </div>
 
-      <div id="users-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+          <form id="send-gift-form" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div>
+                <label for="gift-target-type" class="block text-xs font-bold mb-1.5">المستلمون</label>
+                <select
+                  id="gift-target-type"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="all">جميع المستخدمين</option>
+                  <option value="user">مستخدم محدد</option>
+                </select>
+              </div>
+
+              <div id="gift-target-user-wrap" class="hidden">
+                <label for="gift-target-user" class="block text-xs font-bold mb-1.5">اختر المستخدم</label>
+                <select
+                  id="gift-target-user"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                ></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div>
+                <label for="gift-title" class="block text-xs font-bold mb-1.5">عنوان الهدية</label>
+                <input
+                  id="gift-title"
+                  type="text"
+                  placeholder="مثال: هدية نهاية الأسبوع"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="gift-occasion" class="block text-xs font-bold mb-1.5">رسالة المناسبة (occasion_message)</label>
+                <input
+                  id="gift-occasion"
+                  type="text"
+                  placeholder="مثال: مبروك التفوق! استمتع بجيجات إضافية"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2">
+                <label for="gift-quota-mb" class="block text-xs font-bold">رصيد الهدية (MB)</label>
+                <input
+                  id="gift-quota-mb"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="500"
+                  dir="ltr"
+                  class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  required
+                />
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-gift-quota="250" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">250 MB</button>
+                  <button type="button" data-gift-quota="500" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">500 MB</button>
+                  <button type="button" data-gift-quota="1024" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">1 GB</button>
+                  <button type="button" data-gift-quota="2048" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">2 GB</button>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2">
+                <label for="gift-claim-minutes" class="block text-xs font-bold">مهلة الاستلام (بالدقائق)</label>
+                <input
+                  id="gift-claim-minutes"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="60"
+                  dir="ltr"
+                  class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  required
+                />
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-claim-mins="15" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">15 د</button>
+                  <button type="button" data-claim-mins="30" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">30 د</button>
+                  <button type="button" data-claim-mins="60" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">60 د</button>
+                  <button type="button" data-claim-mins="180" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">3 س</button>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2">
+                <label for="gift-usage-hours" class="block text-xs font-bold">صلاحية الاستخدام بعد الاستلام (ساعات)</label>
+                <input
+                  id="gift-usage-hours"
+                  type="number"
+                  min="0.5"
+                  step="0.5"
+                  value="24"
+                  dir="ltr"
+                  class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  required
+                />
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-usage-hours="6" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">6 س</button>
+                  <button type="button" data-usage-hours="12" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">12 س</button>
+                  <button type="button" data-usage-hours="24" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">24 س</button>
+                  <button type="button" data-usage-hours="48" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">48 س</button>
+                </div>
+              </div>
+            </div>
+
+            <p id="gift-form-error" class="hidden text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
+
+            <div class="flex justify-end">
+              <button
+                id="gift-submit-btn"
+                type="submit"
+                class="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold px-5 py-3 text-sm shadow-md shadow-cyan-500/20 transition"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                </svg>
+                <span>إرسال الهدية الآن</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Sent Gifts List -->
+        <div id="gifts-empty" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+          <p class="text-base font-bold text-slate-700 dark:text-slate-200 mb-1">لا توجد هدايا مرسلة حتى الآن</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">أرسل أول هدية من النموذج أعلاه وستظهر هنا مع عداد زمني مباشر وحالة الاستلام لكل مستخدم.</p>
+        </div>
+
+        <div id="gifts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+      </div>
     </main>
   </div>
 
@@ -802,10 +995,14 @@
       ];
 
       let usersCache = {};
+      let giftsCache = {};
+      let userGiftsCache = {};
       let appConfigCache = {};
+      let activeAdminTab = 'users';
       let visiblePasswords = new Set();
       let expandedTopAppsUsers = new Set();
       let pollTimerId = null;
+      let giftCountdownTimerId = null;
       let editingUsername = null;
       let deletingUsername = null;
       let isInitialLoad = true;
@@ -829,6 +1026,33 @@
       const statActiveUsers = document.getElementById('stat-active-users');
       const statBlockedUsers = document.getElementById('stat-blocked-users');
       const statTotalUsed = document.getElementById('stat-total-used');
+
+      // Tabs & Gifts DOM Elements
+      const adminTabUsersBtn = document.getElementById('admin-tab-users-btn');
+      const adminTabGiftsBtn = document.getElementById('admin-tab-gifts-btn');
+      const tabUsersCount = document.getElementById('tab-users-count');
+      const tabGiftsCount = document.getElementById('tab-gifts-count');
+      const usersTabPanel = document.getElementById('users-tab-panel');
+      const giftsTabPanel = document.getElementById('gifts-tab-panel');
+
+      const giftsStatTotal = document.getElementById('gifts-stat-total');
+      const giftsStatClaimable = document.getElementById('gifts-stat-claimable');
+      const giftsStatActive = document.getElementById('gifts-stat-active');
+      const giftsStatExpired = document.getElementById('gifts-stat-expired');
+
+      const sendGiftForm = document.getElementById('send-gift-form');
+      const giftTargetTypeSelect = document.getElementById('gift-target-type');
+      const giftTargetUserWrap = document.getElementById('gift-target-user-wrap');
+      const giftTargetUserSelect = document.getElementById('gift-target-user');
+      const giftTitleInput = document.getElementById('gift-title');
+      const giftOccasionInput = document.getElementById('gift-occasion');
+      const giftQuotaMbInput = document.getElementById('gift-quota-mb');
+      const giftClaimMinutesInput = document.getElementById('gift-claim-minutes');
+      const giftUsageHoursInput = document.getElementById('gift-usage-hours');
+      const giftFormError = document.getElementById('gift-form-error');
+      const giftSubmitBtn = document.getElementById('gift-submit-btn');
+      const giftsEmpty = document.getElementById('gifts-empty');
+      const giftsList = document.getElementById('gifts-list');
 
       const themeToggleBtn = document.getElementById('theme-toggle-btn');
       const manualRefreshBtn = document.getElementById('manual-refresh-btn');
@@ -1138,16 +1362,30 @@
           refreshIcon.classList.add('animate-spin');
         }
         try {
-          const response = await fetch(`${FIREBASE_BASE_URL}/users.json`, {
-            cache: 'no-store',
-          });
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+          const [usersRes, giftsRes, userGiftsRes] = await Promise.all([
+            fetch(`${FIREBASE_BASE_URL}/users.json`, { cache: 'no-store' }),
+            fetch(`${FIREBASE_BASE_URL}/gifts.json`, { cache: 'no-store' }),
+            fetch(`${FIREBASE_BASE_URL}/user_gifts.json`, { cache: 'no-store' }),
+          ]);
+          if (!usersRes.ok) {
+            throw new Error(`HTTP ${usersRes.status}`);
           }
-          const data = await response.json();
+          const data = await usersRes.json();
           usersCache = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+
+          if (giftsRes.ok) {
+            const gData = await giftsRes.json();
+            giftsCache = (gData && typeof gData === 'object' && !Array.isArray(gData)) ? gData : {};
+          }
+          if (userGiftsRes.ok) {
+            const ugData = await userGiftsRes.json();
+            userGiftsCache = (ugData && typeof ugData === 'object' && !Array.isArray(ugData)) ? ugData : {};
+          }
+
           isInitialLoad = false;
           renderDashboard();
+          refreshGiftTargetUserOptions();
+          renderGiftsSection();
 
           const timeStr = new Date().toLocaleTimeString('ar-EG', {
             hour: '2-digit',
@@ -1221,6 +1459,7 @@
         stopPolling();
         fetchUsers(true);
         pollTimerId = setInterval(() => fetchUsers(false), POLL_INTERVAL_MS);
+        giftCountdownTimerId = setInterval(tickGiftCountdowns, 1000);
       }
 
       function stopPolling() {
@@ -1228,7 +1467,29 @@
           clearInterval(pollTimerId);
           pollTimerId = null;
         }
+        if (giftCountdownTimerId !== null) {
+          clearInterval(giftCountdownTimerId);
+          giftCountdownTimerId = null;
+        }
       }
+
+      function switchAdminTab(tabName) {
+        activeAdminTab = tabName === 'gifts' ? 'gifts' : 'users';
+        const isGifts = activeAdminTab === 'gifts';
+        usersTabPanel.classList.toggle('hidden', isGifts);
+        giftsTabPanel.classList.toggle('hidden', !isGifts);
+
+        if (isGifts) {
+          adminTabGiftsBtn.className = 'inline-flex items-center gap-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold px-4 py-2 text-sm transition';
+          adminTabUsersBtn.className = 'inline-flex items-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold px-4 py-2 text-sm transition';
+        } else {
+          adminTabUsersBtn.className = 'inline-flex items-center gap-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold px-4 py-2 text-sm transition';
+          adminTabGiftsBtn.className = 'inline-flex items-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold px-4 py-2 text-sm transition';
+        }
+      }
+
+      adminTabUsersBtn.addEventListener('click', () => switchAdminTab('users'));
+      adminTabGiftsBtn.addEventListener('click', () => switchAdminTab('gifts'));
 
       manualRefreshBtn.addEventListener('click', () => fetchUsers(true));
       searchInput.addEventListener('input', () => renderDashboard());
@@ -1274,6 +1535,7 @@
         });
 
         statTotalUsers.textContent = String(entries.length);
+        tabUsersCount.textContent = String(entries.length);
         statActiveUsers.textContent = String(activeCount);
         statBlockedUsers.textContent = String(blockedCount);
         statTotalUsed.textContent = formatMbOrGb(totalUsedMb);
@@ -2517,6 +2779,404 @@
           closeEditModal();
           closeAppConfigModal();
           closeDeleteModal();
+        }
+      });
+
+      // ---------------------------------------------------------------------
+      // Timed Gifts Management (الهدايا)
+      // ---------------------------------------------------------------------
+      function formatGiftCountdown(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        if (hrs > 0) {
+          return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function refreshGiftTargetUserOptions() {
+        const previous = giftTargetUserSelect.value;
+        const usernames = Object.keys(usersCache).filter((u) => isValidUsername(u)).sort();
+        giftTargetUserSelect.replaceChildren();
+        if (usernames.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'لا يوجد مستخدمون حالياً';
+          giftTargetUserSelect.appendChild(opt);
+          return;
+        }
+        usernames.forEach((u) => {
+          const opt = document.createElement('option');
+          opt.value = u;
+          opt.textContent = u;
+          giftTargetUserSelect.appendChild(opt);
+        });
+        if (usernames.includes(previous)) {
+          giftTargetUserSelect.value = previous;
+        }
+      }
+
+      giftTargetTypeSelect.addEventListener('change', () => {
+        const isSingle = giftTargetTypeSelect.value === 'user';
+        giftTargetUserWrap.classList.toggle('hidden', !isSingle);
+      });
+
+      document.querySelectorAll('.preset-gift-quota-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          giftQuotaMbInput.value = String(Number(btn.getAttribute('data-gift-quota')) || 500);
+        });
+      });
+      document.querySelectorAll('.preset-claim-mins-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          giftClaimMinutesInput.value = String(Number(btn.getAttribute('data-claim-mins')) || 60);
+        });
+      });
+      document.querySelectorAll('.preset-usage-hours-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          giftUsageHoursInput.value = String(Number(btn.getAttribute('data-usage-hours')) || 24);
+        });
+      });
+
+      function tickGiftCountdowns() {
+        const now = Date.now();
+        document.querySelectorAll('.gift-countdown-el').forEach((el) => {
+          const targetTs = Number(el.getAttribute('data-expires-at')) || 0;
+          const prefix = el.getAttribute('data-prefix') || '';
+          const expiredText = el.getAttribute('data-expired-text') || 'انتهت المهلة';
+          if (targetTs <= 0) return;
+          const diff = targetTs - now;
+          if (diff <= 0) {
+            el.textContent = expiredText;
+          } else {
+            el.textContent = `${prefix}${formatGiftCountdown(diff)}`;
+          }
+        });
+      }
+
+      function computeGiftRecipients(giftId, giftDef) {
+        const recipients = new Map();
+        const targetType = String(giftDef.target_type || 'user').toLowerCase();
+        const targetUser = String(giftDef.target_user || '').trim();
+
+        if (targetType === 'all') {
+          Object.keys(usersCache).forEach((uname) => {
+            if (isValidUsername(uname)) recipients.set(uname, null);
+          });
+        } else if (isValidUsername(targetUser)) {
+          recipients.set(targetUser, null);
+        }
+
+        Object.entries(userGiftsCache).forEach(([uname, ugMap]) => {
+          if (ugMap && typeof ugMap === 'object' && ugMap[giftId]) {
+            recipients.set(uname, ugMap[giftId]);
+          }
+        });
+        return recipients;
+      }
+
+      function resolveGiftRecipientState(rawState, giftDef, now) {
+        const claimExpiresAt = Number((rawState && rawState.claim_expires_at) || giftDef.claim_expires_at) || 0;
+        const quotaMb = Math.max(0, Number((rawState && rawState.quota_mb) || giftDef.quota_mb) || 0);
+        if (!rawState) {
+          return now > claimExpiresAt
+            ? { status: 'expired', remainingMb: 0, quotaExpiresAt: 0 }
+            : { status: 'unclaimed', remainingMb: 0, quotaExpiresAt: 0 };
+        }
+        const status = String(rawState.status || 'unclaimed').toLowerCase();
+        const remainingMb = Math.max(0, Number(rawState.remaining_mb) || 0);
+        const quotaExpiresAt = Number(rawState.quota_expires_at) || 0;
+        if (status === 'unclaimed' && claimExpiresAt > 0 && now > claimExpiresAt) {
+          return { status: 'expired', remainingMb: 0, quotaExpiresAt: 0 };
+        }
+        if (status === 'claimed' && quotaExpiresAt > 0 && now >= quotaExpiresAt) {
+          return { status: 'quota_expired', remainingMb: 0, quotaExpiresAt };
+        }
+        if (status === 'claimed' && remainingMb <= 0) {
+          return { status: 'consumed', remainingMb: 0, quotaExpiresAt };
+        }
+        return { status, remainingMb: Math.min(quotaMb, remainingMb), quotaExpiresAt };
+      }
+
+      function renderGiftsSection() {
+        const now = Date.now();
+        const giftEntries = Object.entries(giftsCache)
+          .filter(([, g]) => g && typeof g === 'object')
+          .sort(([, a], [, b]) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0));
+
+        tabGiftsCount.textContent = String(giftEntries.length);
+
+        let claimableCount = 0;
+        let activeCount = 0;
+        let expiredCount = 0;
+
+        giftsList.replaceChildren();
+        if (giftEntries.length === 0) {
+          giftsEmpty.classList.remove('hidden');
+        } else {
+          giftsEmpty.classList.add('hidden');
+        }
+
+        giftEntries.forEach(([giftId, giftDef]) => {
+          const title = String(giftDef.title || 'هدية باقة');
+          const occasionMessage = String(giftDef.occasion_message || '');
+          const quotaMb = Math.max(0, Number(giftDef.quota_mb) || 0);
+          const targetType = String(giftDef.target_type || 'user').toLowerCase();
+          const targetUser = String(giftDef.target_user || '').trim();
+          const claimMinutes = Math.max(1, Number(giftDef.claim_duration_minutes) || 60);
+          const usageHours = Math.max(0.01, Number(giftDef.usage_duration_hours) || 24);
+          const claimExpiresAt = Number(giftDef.claim_expires_at) || 0;
+
+          const recipientsMap = computeGiftRecipients(giftId, giftDef);
+          let hasUnclaimed = false;
+          let hasActive = false;
+          recipientsMap.forEach((rawState) => {
+            const resolved = resolveGiftRecipientState(rawState, giftDef, now);
+            if (resolved.status === 'unclaimed') hasUnclaimed = true;
+            if (resolved.status === 'claimed') hasActive = true;
+          });
+
+          if (hasUnclaimed) claimableCount += 1;
+          else if (hasActive) activeCount += 1;
+          else expiredCount += 1;
+
+          const card = document.createElement('article');
+          card.className = 'rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col gap-3.5';
+
+          // Header
+          const headRow = document.createElement('div');
+          headRow.className = 'flex items-start justify-between gap-3';
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'min-w-0';
+
+          const h3 = document.createElement('h3');
+          h3.className = 'text-base font-extrabold text-slate-900 dark:text-white truncate';
+          h3.textContent = title;
+
+          const subMeta = document.createElement('p');
+          subMeta.className = 'text-xs text-slate-500 dark:text-slate-400 mt-0.5';
+          subMeta.textContent = targetType === 'all'
+            ? `إلى: جميع المستخدمين • +${formatMbOrGb(quotaMb)}`
+            : `إلى: ${targetUser} • +${formatMbOrGb(quotaMb)}`;
+
+          titleWrap.append(h3, subMeta);
+
+          const statusPill = document.createElement('span');
+          statusPill.className = `shrink-0 text-xs font-extrabold px-3 py-1 rounded-full ${
+            hasUnclaimed
+              ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25'
+              : hasActive
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
+                : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25'
+          }`;
+          statusPill.textContent = hasUnclaimed
+            ? 'متاحة للاستلام'
+            : hasActive
+              ? 'نشطة لدى مستلمين'
+              : 'منتهية / مكتملة';
+
+          headRow.append(titleWrap, statusPill);
+
+          // Occasion message
+          const msgBox = document.createElement('div');
+          msgBox.className = 'rounded-2xl bg-slate-50 dark:bg-[#162033] px-3.5 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200';
+          msgBox.textContent = occasionMessage || 'بدون رسالة إضافية';
+
+          // Timing info + Live Claim Countdown
+          const timingRow = document.createElement('div');
+          timingRow.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
+
+          const validityInfo = document.createElement('span');
+          validityInfo.className = 'text-slate-500 dark:text-slate-400 font-semibold';
+          validityInfo.textContent = `مهلة الاستلام: ${claimMinutes} د • صلاحية الاستخدام: ${usageHours} س`;
+
+          const claimCountdown = document.createElement('span');
+          claimCountdown.className = 'gift-countdown-el font-extrabold tabular-nums text-amber-600 dark:text-amber-400';
+          claimCountdown.setAttribute('data-expires-at', String(claimExpiresAt));
+          claimCountdown.setAttribute('data-prefix', 'استلام خلال: ');
+          claimCountdown.setAttribute('data-expired-text', 'انتهت مهلة الاستلام');
+          claimCountdown.textContent = claimExpiresAt > now
+            ? `استلام خلال: ${formatGiftCountdown(claimExpiresAt - now)}`
+            : 'انتهت مهلة الاستلام';
+
+          timingRow.append(validityInfo, claimCountdown);
+
+          // Recipients Status Chips
+          const recWrap = document.createElement('div');
+          recWrap.className = 'flex flex-wrap gap-1.5';
+
+          recipientsMap.forEach((rawState, uname) => {
+            const st = resolveGiftRecipientState(rawState, giftDef, now);
+            const chip = document.createElement('span');
+            if (st.status === 'claimed') {
+              chip.className = 'gift-countdown-el inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 tabular-nums';
+              chip.setAttribute('data-expires-at', String(st.quotaExpiresAt));
+              chip.setAttribute('data-prefix', `${uname}: متبقي ${st.remainingMb.toFixed(1)} MB • `);
+              chip.setAttribute('data-expired-text', `${uname}: انتهت الصلاحية`);
+              chip.textContent = `${uname}: متبقي ${st.remainingMb.toFixed(1)} MB • ${formatGiftCountdown(st.quotaExpiresAt - now)}`;
+            } else if (st.status === 'unclaimed') {
+              chip.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400';
+              chip.textContent = `${uname}: بانتظار الاستلام`;
+            } else if (st.status === 'consumed') {
+              chip.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#162033] text-slate-600 dark:text-slate-300';
+              chip.textContent = `${uname}: تم الاستهلاك بالكامل`;
+            } else {
+              chip.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500';
+              chip.textContent = `${uname}: منتهية`;
+            }
+            recWrap.appendChild(chip);
+          });
+
+          // Footer delete action
+          const footerRow = document.createElement('div');
+          footerRow.className = 'flex justify-end pt-1 border-t border-slate-100 dark:border-slate-800';
+
+          const deleteGiftBtn = document.createElement('button');
+          deleteGiftBtn.type = 'button';
+          deleteGiftBtn.className = 'rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 px-3 py-1.5 text-xs font-extrabold transition';
+          deleteGiftBtn.textContent = 'حذف الهدية';
+          deleteGiftBtn.addEventListener('click', () => deleteGift(giftId, recipientsMap));
+
+          footerRow.appendChild(deleteGiftBtn);
+
+          card.append(headRow, msgBox, timingRow, recWrap, footerRow);
+          giftsList.appendChild(card);
+        });
+
+        giftsStatTotal.textContent = String(giftEntries.length);
+        giftsStatClaimable.textContent = String(claimableCount);
+        giftsStatActive.textContent = String(activeCount);
+        giftsStatExpired.textContent = String(expiredCount);
+      }
+
+      async function deleteGift(giftId, recipientsMap) {
+        try {
+          const patchPayload = {};
+          patchPayload[`gifts/${giftId}`] = null;
+          recipientsMap.forEach((_val, uname) => {
+            if (isValidUsername(uname)) {
+              patchPayload[`user_gifts/${uname}/${giftId}`] = null;
+            }
+          });
+          Object.entries(userGiftsCache).forEach(([uname, ugMap]) => {
+            if (ugMap && typeof ugMap === 'object' && ugMap[giftId] && isValidUsername(uname)) {
+              patchPayload[`user_gifts/${uname}/${giftId}`] = null;
+            }
+          });
+
+          const res = await fetch(`${FIREBASE_BASE_URL}/.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patchPayload),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          showToast('تم حذف الهدية بنجاح', 'success');
+          await fetchUsers(false);
+        } catch (_err) {
+          showToast('تعذر حذف الهدية من Firebase', 'error');
+        }
+      }
+
+      sendGiftForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        giftFormError.classList.add('hidden');
+
+        const targetType = giftTargetTypeSelect.value === 'user' ? 'user' : 'all';
+        const targetUser = targetType === 'user' ? giftTargetUserSelect.value.trim() : '';
+        const title = giftTitleInput.value.trim();
+        const occasionMessage = giftOccasionInput.value.trim();
+        const quotaMb = Math.round((Number(giftQuotaMbInput.value) || 0) * 100) / 100;
+        const claimMinutes = Math.round(Number(giftClaimMinutesInput.value) || 0);
+        const usageHours = Math.round((Number(giftUsageHoursInput.value) || 0) * 100) / 100;
+
+        if (!title) {
+          giftFormError.textContent = 'يرجى إدخال عنوان الهدية.';
+          giftFormError.classList.remove('hidden');
+          return;
+        }
+        if (quotaMb <= 0) {
+          giftFormError.textContent = 'رصيد الهدية يجب أن يكون أكبر من 0 MB.';
+          giftFormError.classList.remove('hidden');
+          return;
+        }
+        if (claimMinutes < 1) {
+          giftFormError.textContent = 'مهلة الاستلام يجب أن تكون دقيقة واحدة على الأقل.';
+          giftFormError.classList.remove('hidden');
+          return;
+        }
+        if (usageHours <= 0) {
+          giftFormError.textContent = 'مدة صلاحية الاستخدام يجب أن تكون أكبر من 0 ساعة.';
+          giftFormError.classList.remove('hidden');
+          return;
+        }
+
+        const recipientUsers = targetType === 'all'
+          ? Object.keys(usersCache).filter((u) => isValidUsername(u))
+          : (isValidUsername(targetUser) ? [targetUser] : []);
+
+        if (recipientUsers.length === 0) {
+          giftFormError.textContent = 'لا يوجد مستخدمون مستهدفون لإرسال الهدية إليهم.';
+          giftFormError.classList.remove('hidden');
+          return;
+        }
+
+        const now = Date.now();
+        const claimExpiresAt = now + claimMinutes * 60_000;
+        const giftId = `gift_${now}_${Math.floor(1000 + Math.random() * 9000)}`;
+
+        const giftDefPayload = {
+          id: giftId,
+          title,
+          occasion_message: occasionMessage,
+          quota_mb: quotaMb,
+          target_type: targetType,
+          target_user: targetUser,
+          claim_duration_minutes: claimMinutes,
+          usage_duration_hours: usageHours,
+          created_at: now,
+          claim_expires_at: claimExpiresAt,
+        };
+
+        const patchPayload = {};
+        patchPayload[`gifts/${giftId}`] = giftDefPayload;
+        recipientUsers.forEach((uname) => {
+          patchPayload[`user_gifts/${uname}/${giftId}`] = {
+            gift_id: giftId,
+            title,
+            occasion_message: occasionMessage,
+            quota_mb: quotaMb,
+            claim_duration_minutes: claimMinutes,
+            usage_duration_hours: usageHours,
+            created_at: now,
+            claim_expires_at: claimExpiresAt,
+            claimed_at: 0,
+            quota_expires_at: 0,
+            remaining_mb: 0,
+            status: 'unclaimed',
+          };
+        });
+
+        giftSubmitBtn.disabled = true;
+        giftSubmitBtn.textContent = 'جاري الإرسال...';
+        try {
+          const res = await fetch(`${FIREBASE_BASE_URL}/.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patchPayload),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          giftTitleInput.value = '';
+          giftOccasionInput.value = '';
+          showToast('تم إرسال الهدية الموقوتة بنجاح!', 'success');
+          await fetchUsers(false);
+        } catch (_err) {
+          giftFormError.textContent = 'تعذر حفظ الهدية في Firebase.';
+          giftFormError.classList.remove('hidden');
+        } finally {
+          giftSubmitBtn.disabled = false;
+          giftSubmitBtn.textContent = 'إرسال الهدية الآن';
         }
       });
 

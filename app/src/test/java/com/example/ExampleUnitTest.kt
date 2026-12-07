@@ -5,6 +5,10 @@ import com.example.data.AppUpdateConfig
 import com.example.data.BYTES_PER_MB
 import com.example.data.BlockReason
 import com.example.data.DataFormatter
+import com.example.data.GiftDefinition
+import com.example.data.GiftQuotaEngine
+import com.example.data.GiftStatus
+import com.example.data.GiftTimeFormatter
 import com.example.data.PersistedSession
 import com.example.data.QuotaAlertEvaluator
 import com.example.data.QuotaAlertLevel
@@ -12,6 +16,8 @@ import com.example.data.QuotaGaugeStyle
 import com.example.data.QuotaStatusSnapshot
 import com.example.data.TopAppUsage
 import com.example.data.TopAppsCodec
+import com.example.data.UserGift
+import com.example.data.UserGiftsCodec
 import com.example.data.roundMbTo2Decimals
 import com.example.updater.AppUpdateManager
 import com.example.updater.RemoteVersionInfo
@@ -653,5 +659,142 @@ class ExampleUnitTest {
                 UpdateDialogState.NeedsInstallPermission(forcedInfo, File("update.apk"))
             )
         )
+    }
+
+    @Test
+    fun `gift merge claim expiration fifo deduction and codec work end to end`() {
+        val baseTime = 1_700_000_000_000L
+        val giftForAll = GiftDefinition(
+            id = "gift_weekend",
+            title = "هدية نهاية الأسبوع",
+            occasionMessage = "عطلة سعيدة!",
+            quotaMb = 100.0,
+            targetType = "all",
+            targetUser = "",
+            claimDurationMinutes = 60L,
+            usageDurationHours = 2.0,
+            createdAt = baseTime,
+            claimExpiresAt = baseTime + 60L * 60_000L
+        )
+        val giftForOther = GiftDefinition(
+            id = "gift_other",
+            title = "للمستخدم الآخر",
+            occasionMessage = "خاصة",
+            quotaMb = 200.0,
+            targetType = "user",
+            targetUser = "sara",
+            claimDurationMinutes = 30L,
+            usageDurationHours = 1.0,
+            createdAt = baseTime,
+            claimExpiresAt = baseTime + 30L * 60_000L
+        )
+
+        val mergedForOmar = GiftQuotaEngine.mergeGiftsForUser(
+            username = "omar",
+            definitions = listOf(giftForAll, giftForOther),
+            userGiftStates = emptyMap(),
+            nowMs = baseTime + 60_000L
+        )
+        assertEquals(1, mergedForOmar.size)
+        val unclaimed = mergedForOmar.first()
+        assertEquals(GiftStatus.UNCLAIMED, unclaimed.status)
+        assertTrue(unclaimed.isClaimable(baseTime + 60_000L))
+
+        // Claim fails after claim_expires_at
+        val lateClaim = GiftQuotaEngine.claimGift(unclaimed, giftForAll.claimExpiresAt + 1L)
+        assertTrue(lateClaim.isFailure)
+
+        // Evaluation marks unclaimed past claim_expires_at as EXPIRED with 0 remainingMb
+        val expiredEval = GiftQuotaEngine.evaluateExpirations(listOf(unclaimed), giftForAll.claimExpiresAt + 1L)
+        assertEquals(GiftStatus.EXPIRED, expiredEval.gifts.first().status)
+        assertEquals(0.0, expiredEval.gifts.first().remainingMb, 0.0001)
+
+        // Claim succeeds before deadline
+        val claimTime = baseTime + 120_000L
+        val claimed = GiftQuotaEngine.claimGift(unclaimed, claimTime).getOrThrow()
+        assertEquals(GiftStatus.CLAIMED, claimed.status)
+        assertEquals(100.0, claimed.remainingMb, 0.0001)
+        assertEquals(claimTime + 2L * 3_600_000L, claimed.quotaExpiresAt)
+        assertTrue(claimed.isActiveQuota(claimTime + 1_000L))
+
+        // Second gift expiring SOONER should be deducted FIRST (FIFO by earliest quotaExpiresAt)
+        val urgentGift = claimed.copy(
+            giftId = "gift_urgent",
+            quotaMb = 40.0,
+            remainingMb = 40.0,
+            quotaExpiresAt = claimTime + 30L * 60_000L
+        )
+
+        // Deduct 65 MB: 40 MB absorbed from urgentGift (becomes CONSUMED), 25 MB from claimed (75 MB left), 0 overflow
+        val deduction1 = GiftQuotaEngine.deductUsageMb(
+            gifts = listOf(claimed, urgentGift),
+            deltaMb = 65.0,
+            nowMs = claimTime + 10_000L
+        )
+        assertEquals(65.0, deduction1.absorbedMb, 0.0001)
+        assertEquals(0.0, deduction1.overflowMb, 0.0001)
+        val updatedUrgent = deduction1.updatedGifts.first { it.giftId == "gift_urgent" }
+        val updatedWeekend = deduction1.updatedGifts.first { it.giftId == "gift_weekend" }
+        assertEquals(GiftStatus.CONSUMED, updatedUrgent.status)
+        assertEquals(0.0, updatedUrgent.remainingMb, 0.0001)
+        assertEquals(GiftStatus.CLAIMED, updatedWeekend.status)
+        assertEquals(75.0, updatedWeekend.remainingMb, 0.0001)
+
+        // Deduct 90 MB more: 75 MB absorbed from weekend gift, 15 MB overflows to main quota
+        val deduction2 = GiftQuotaEngine.deductUsageMb(
+            gifts = deduction1.updatedGifts,
+            deltaMb = 90.0,
+            nowMs = claimTime + 20_000L
+        )
+        assertEquals(75.0, deduction2.absorbedMb, 0.0001)
+        assertEquals(15.0, deduction2.overflowMb, 0.0001)
+        assertEquals(GiftStatus.CONSUMED, deduction2.updatedGifts.first { it.giftId == "gift_weekend" }.status)
+
+        // Unconsumed claimed gift expires completely once now >= quotaExpiresAt
+        val expiryEval = GiftQuotaEngine.evaluateExpirations(listOf(updatedWeekend), claimed.quotaExpiresAt)
+        assertEquals(GiftStatus.QUOTA_EXPIRED, expiryEval.gifts.first().status)
+        assertEquals(0.0, expiryEval.gifts.first().remainingMb, 0.0001)
+
+        // UserGiftsCodec round-trip
+        val encoded = UserGiftsCodec.encode(listOf(claimed, updatedUrgent))
+        val decoded = UserGiftsCodec.decode(encoded)
+        assertEquals(2, decoded.size)
+        assertEquals(claimed.giftId, decoded[0].giftId)
+        assertEquals(claimed.occasionMessage, decoded[0].occasionMessage)
+        assertEquals(GiftStatus.CONSUMED, decoded[1].status)
+        assertEquals("05:00", GiftTimeFormatter.formatCountdown(300_000L))
+    }
+
+    @Test
+    fun `active claimed gift keeps internet unblocked even when main quota is exhausted`() {
+        val futureExpiry = System.currentTimeMillis() + 3_600_000L
+        val activeGift = UserGift(
+            giftId = "g1",
+            title = "هدية",
+            quotaMb = 250.0,
+            claimedAt = System.currentTimeMillis() - 10_000L,
+            quotaExpiresAt = futureExpiry,
+            remainingMb = 120.0,
+            status = GiftStatus.CLAIMED
+        )
+        val snapshotWithGift = QuotaStatusSnapshot(
+            isLoggedIn = true,
+            username = "omar",
+            quotaLimitMb = 100L,
+            usedBytes = 100L * BYTES_PER_MB, // main quota reached 100%
+            isActive = true,
+            isWifiConnected = true,
+            userGifts = listOf(activeGift)
+        )
+        assertFalse(snapshotWithGift.shouldBlockTraffic)
+        assertNull(snapshotWithGift.blockReason)
+        assertEquals(120.0, snapshotWithGift.activeGiftRemainingMb, 0.01)
+
+        // When gift expires, traffic immediately blocks again
+        val expiredSnapshot = snapshotWithGift.copy(
+            userGifts = listOf(activeGift.copy(quotaExpiresAt = System.currentTimeMillis() - 1_000L))
+        )
+        assertTrue(expiredSnapshot.shouldBlockTraffic)
+        assertEquals(BlockReason.QUOTA_EXCEEDED, expiredSnapshot.blockReason)
     }
 }

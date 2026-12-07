@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AppBlocking
 import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.DataUsage
 import androidx.compose.material.icons.rounded.Lock
@@ -87,6 +88,7 @@ import com.example.data.DataFormatter
 import com.example.data.NetworkMode
 import com.example.data.QuotaGaugeStyle
 import com.example.data.QuotaStatusSnapshot
+import com.example.data.UserGift
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -99,6 +101,7 @@ private enum class DashboardSection(
     val testTag: String
 ) {
     HOME("الرئيسية", "ملخص الباقة والحالة", Icons.Rounded.Shield, "drawer_home"),
+    GIFTS("الهدايا", "هدايا الباقة والمناسبات", Icons.Rounded.CardGiftcard, "drawer_gifts"),
     SELF_PAUSE("إيقاف النت", "قطع مؤقت للإنترنت", Icons.Rounded.PauseCircle, "drawer_self_pause"),
     APP_QUOTAS("حصص التطبيقات", "حدود الاستهلاك لكل تطبيق", Icons.Rounded.AppBlocking, "drawer_app_quotas"),
     QUOTA_TRANSFER("تحويل الجيجات", "إرسال رصيد لحساب عائلي", Icons.Rounded.SwapHoriz, "drawer_quota_transfer"),
@@ -115,6 +118,7 @@ fun DashboardScreen(
     themePreset: AppThemePreset,
     quotaGaugeStyle: QuotaGaugeStyle,
     transferState: TransferUiState,
+    giftClaimState: GiftClaimUiState,
     contentPadding: PaddingValues,
     onSelectThemePreset: (AppThemePreset) -> Unit,
     onSelectQuotaGaugeStyle: (QuotaGaugeStyle) -> Unit,
@@ -127,6 +131,10 @@ fun DashboardScreen(
     onRefreshTransferTargets: () -> Unit,
     onTransferQuota: (targetUsername: String, amountInput: String) -> Unit,
     onClearTransferFeedback: () -> Unit,
+    onClaimGift: (UserGift) -> Unit,
+    onRefreshExpiredGifts: () -> Unit,
+    onDismissGiftReveal: () -> Unit,
+    onClearGiftError: () -> Unit,
     onRequestVpnPermission: () -> Unit,
     onRequestUsageAccess: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
@@ -250,6 +258,14 @@ fun DashboardScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            if (snapshot.activeGiftRemainingMb > 0.0) {
+                                Text(
+                                    text = "رصيد الهدايا: +${DataFormatter.formatMbDouble(snapshot.activeGiftRemainingMb)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
                         }
                     }
 
@@ -257,6 +273,11 @@ fun DashboardScreen(
                     DashboardSection.entries.forEach { section ->
                         val isSelected = selectedSection == section
                         val badgeLabel = when (section) {
+                            DashboardSection.GIFTS -> when {
+                                snapshot.unclaimedGiftsCount > 0 -> "${snapshot.unclaimedGiftsCount} جديدة"
+                                snapshot.activeGiftRemainingMb > 0.0 -> "نشط"
+                                else -> null
+                            }
                             DashboardSection.SELF_PAUSE -> if (snapshot.isSelfPaused) "نشط" else null
                             DashboardSection.APP_QUOTAS -> snapshot.appQuotas.size.takeIf { it > 0 }?.toString()
                             DashboardSection.TOP_APPS -> snapshot.topApps.size.takeIf { it > 0 }?.toString()
@@ -264,7 +285,8 @@ fun DashboardScreen(
                             else -> null
                         }
                         val isAlertBadge = section == DashboardSection.SELF_PAUSE ||
-                            section == DashboardSection.BLOCKED_APPS
+                            section == DashboardSection.BLOCKED_APPS ||
+                            (section == DashboardSection.GIFTS && snapshot.unclaimedGiftsCount > 0)
 
                         NavigationDrawerItem(
                             selected = isSelected,
@@ -491,10 +513,21 @@ fun DashboardScreen(
                                 notificationsGranted = notificationsGranted,
                                 quotaGaugeStyle = quotaGaugeStyle,
                                 statusColor = statusColor,
+                                onOpenGiftsSection = { selectedSection = DashboardSection.GIFTS },
                                 onRequestVpnPermission = onRequestVpnPermission,
                                 onRequestUsageAccess = onRequestUsageAccess,
                                 onRequestNotificationPermission = onRequestNotificationPermission,
                                 onSyncNow = onSyncNow
+                            )
+                        }
+
+                        DashboardSection.GIFTS -> {
+                            GiftsTabContent(
+                                snapshot = snapshot,
+                                giftClaimState = giftClaimState,
+                                onClaimGift = onClaimGift,
+                                onRefreshExpiredGifts = onRefreshExpiredGifts,
+                                onClearError = onClearGiftError
                             )
                         }
 
@@ -567,6 +600,13 @@ fun DashboardScreen(
             }
         }
     }
+
+    giftClaimState.revealedGift?.let { claimedGift ->
+        GiftEnvelopeClaimDialog(
+            gift = claimedGift,
+            onDismiss = onDismissGiftReveal
+        )
+    }
 }
 
 @Composable
@@ -575,6 +615,7 @@ private fun HomeDashboardTab(
     notificationsGranted: Boolean,
     quotaGaugeStyle: QuotaGaugeStyle,
     statusColor: Color,
+    onOpenGiftsSection: () -> Unit,
     onRequestVpnPermission: () -> Unit,
     onRequestUsageAccess: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
@@ -638,6 +679,86 @@ private fun HomeDashboardTab(
             gaugeStyle = quotaGaugeStyle,
             statusColor = statusColor
         )
+
+        AnimatedVisibility(
+            visible = snapshot.unclaimedGiftsCount > 0 || snapshot.activeGiftRemainingMb > 0.0,
+            enter = fadeIn(tween(180)) + expandVertically(),
+            exit = fadeOut(tween(150)) + shrinkVertically()
+        ) {
+            val hasUnclaimed = snapshot.unclaimedGiftsCount > 0
+            Surface(
+                onClick = onOpenGiftsSection,
+                shape = RoundedCornerShape(18.dp),
+                color = if (hasUnclaimed) {
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                } else {
+                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+                },
+                border = BorderStroke(
+                    1.dp,
+                    if (hasUnclaimed) {
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                    } else {
+                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                    }
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("home_gifts_quick_card")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (hasUnclaimed) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                        } else {
+                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.16f)
+                        },
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.CardGiftcard,
+                                contentDescription = null,
+                                tint = if (hasUnclaimed) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.secondary
+                                },
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (hasUnclaimed) {
+                                "لديك ${snapshot.unclaimedGiftsCount} هدية متاحة للاستلام!"
+                            } else {
+                                "رصيد الهدايا النشط: ${DataFormatter.formatMbDouble(snapshot.activeGiftRemainingMb)}"
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (hasUnclaimed) {
+                                "اضغط لفتح قسم الهدايا واستلامها قبل انتهاء المهلة"
+                            } else {
+                                "يتم الخصم من الهدايا أولاً • اضغط للتفاصيل والعد التنازلي"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
 
         // Clean 2-Column Network Mode & Protection Summary
         Row(

@@ -12,7 +12,9 @@ import com.example.MainActivity
 import com.example.R
 import com.example.data.BlockReason
 import com.example.data.DataFormatter
+import com.example.data.GiftTimeFormatter
 import com.example.data.QuotaStatusSnapshot
+import com.example.data.UserGift
 
 object QuotaNotificationHelper {
     const val CHANNEL_ID = "family_quota_status_channel"
@@ -21,6 +23,7 @@ object QuotaNotificationHelper {
     const val VPN_NOTIFICATION_ID = 1002
     const val ALERT_75_NOTIFICATION_ID = 1003
     const val ALERT_90_NOTIFICATION_ID = 1004
+    private const val GIFT_NOTIFICATION_BASE_ID = 2000
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -64,6 +67,7 @@ object QuotaNotificationHelper {
             snapshot.blockReason == BlockReason.SELF_PAUSED -> "تم إيقاف الإنترنت مؤقتاً"
             snapshot.shouldBlockTraffic -> "تم إيقاف الإنترنت - انتهت الباقة"
             snapshot.isBypassedByNetworkMode -> "مسموح (${snapshot.networkMode.labelAr})"
+            snapshot.activeGiftRemainingBytes > 0L -> "هدية نشطة + متبقي: ${DataFormatter.formatBytes(snapshot.totalEffectiveRemainingBytes)}"
             else -> "الباقة المتبقية: $remainingText"
         }
 
@@ -194,6 +198,37 @@ object QuotaNotificationHelper {
             .build()
 
         manager.notify(notificationId, notification)
+    }
+
+    fun notifyNewGiftAvailable(context: Context, gift: UserGift) {
+        ensureChannel(context)
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val nowMs = System.currentTimeMillis()
+        if (!gift.isClaimable(nowMs)) return
+
+        val quotaText = DataFormatter.formatMbDouble(gift.safeQuotaMb)
+        val countdownText = GiftTimeFormatter.formatCountdown(gift.remainingMillisToClaim(nowMs))
+        val title = "هدية جديدة متاحة: ${gift.title.ifBlank { quotaText }}"
+        val body = buildString {
+            append("حجم الهدية: $quotaText")
+            if (gift.occasionMessage.isNotBlank()) {
+                append(" • ${gift.occasionMessage}")
+            }
+            append(" • متاح للاستلام خلال $countdownText")
+        }
+
+        val notification = NotificationCompat.Builder(context, ALERT_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(createMainPendingIntent(context))
+            .build()
+
+        val notifId = GIFT_NOTIFICATION_BASE_ID + (gift.giftId.hashCode() and 0x7FFF)
+        manager.notify(notifId, notification)
     }
 
     fun notifyMonitorUpdate(context: Context, snapshot: QuotaStatusSnapshot) {

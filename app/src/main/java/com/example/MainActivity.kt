@@ -215,6 +215,7 @@ class MainActivity : ComponentActivity() {
                                         themePreset = uiState.themePreset,
                                         quotaGaugeStyle = uiState.quotaGaugeStyle,
                                         transferState = uiState.transferState,
+                                        giftClaimState = uiState.giftClaimState,
                                         contentPadding = innerPadding,
                                         onSelectThemePreset = viewModel::selectThemePreset,
                                         onSelectQuotaGaugeStyle = viewModel::selectQuotaGaugeStyle,
@@ -235,6 +236,10 @@ class MainActivity : ComponentActivity() {
                                         onRefreshTransferTargets = viewModel::refreshTransferTargets,
                                         onTransferQuota = viewModel::transferQuota,
                                         onClearTransferFeedback = viewModel::clearTransferFeedback,
+                                        onClaimGift = viewModel::claimGift,
+                                        onRefreshExpiredGifts = viewModel::expireStaleGiftsLocally,
+                                        onDismissGiftReveal = viewModel::dismissClaimedGiftReveal,
+                                        onClearGiftError = viewModel::clearGiftError,
                                         onRequestVpnPermission = requestVpnPermission,
                                         onRequestUsageAccess = {
                                             requireAdminPin(

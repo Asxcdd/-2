@@ -76,7 +76,7 @@ fun QuotaHeroCard(
     val remainingDisplay = if (snapshot.shouldBlockTraffic) {
         "0 ميجابايت"
     } else {
-        DataFormatter.formatBytes(snapshot.remainingBytes)
+        DataFormatter.formatBytes(snapshot.totalEffectiveRemainingBytes)
     }
     val usedPercent = (snapshot.usageFraction * 100f).roundToInt().coerceIn(0, 100)
     val remainingPercent = if (snapshot.shouldBlockTraffic) {
@@ -136,6 +136,8 @@ fun QuotaHeroCard(
                                 "تجاوز مؤقت • وضع ${snapshot.networkMode.labelAr}"
                             snapshot.speedLimitKbps > 0L ->
                                 "متصل • السرعة محددة (${snapshot.speedLimitKbps} ك.بت/ث)"
+                            snapshot.activeGiftRemainingBytes > 0L && snapshot.remainingBytes <= 0L ->
+                                "متصل برصيد الهدايا (${DataFormatter.formatMbDouble(snapshot.activeGiftRemainingMb)})"
                             else ->
                                 "حالة الاتصال: متصل (الإنترنت يعمل)"
                         },
