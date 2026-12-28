@@ -977,6 +977,57 @@
           ></textarea>
         </div>
 
+        <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700 p-3.5 space-y-3">
+          <div>
+            <label for="cfg-target-type" class="block text-sm font-bold mb-1.5">الفئة المستهدفة بالتحديث (target_type)</label>
+            <select
+              id="cfg-target-type"
+              class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500"
+            >
+              <option value="all">جميع المستخدمين</option>
+              <option value="user">مستخدم محدد فقط</option>
+            </select>
+          </div>
+
+          <div id="cfg-target-user-wrap" class="hidden">
+            <label for="cfg-target-user" class="block text-sm font-bold mb-1.5">اختر المستخدم المستهدف (target_user)</label>
+            <select
+              id="cfg-target-user"
+              class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">-- اختر مستخدماً --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="cfg-hide-after-hours" class="text-sm font-bold">إخفاء إشعار التحديث تلقائياً بعد (ساعات)</label>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">0 = بدون انتهاء</span>
+          </div>
+
+          <div id="cfg-hide-presets" class="flex flex-wrap gap-1.5">
+            <button type="button" data-hide-hours="0" class="cfg-hide-preset rounded-full px-3 py-1 text-xs font-bold border border-slate-300 dark:border-neutral-600 bg-white dark:bg-[#171515] text-slate-700 dark:text-slate-200 hover:border-[#2760EA] transition">بدون انتهاء</button>
+            <button type="button" data-hide-hours="1" class="cfg-hide-preset rounded-full px-3 py-1 text-xs font-bold border border-slate-300 dark:border-neutral-600 bg-white dark:bg-[#171515] text-slate-700 dark:text-slate-200 hover:border-[#2760EA] transition">ساعة</button>
+            <button type="button" data-hide-hours="6" class="cfg-hide-preset rounded-full px-3 py-1 text-xs font-bold border border-slate-300 dark:border-neutral-600 bg-white dark:bg-[#171515] text-slate-700 dark:text-slate-200 hover:border-[#2760EA] transition">6 ساعات</button>
+            <button type="button" data-hide-hours="12" class="cfg-hide-preset rounded-full px-3 py-1 text-xs font-bold border border-slate-300 dark:border-neutral-600 bg-white dark:bg-[#171515] text-slate-700 dark:text-slate-200 hover:border-[#2760EA] transition">12 ساعة</button>
+            <button type="button" data-hide-hours="24" class="cfg-hide-preset rounded-full px-3 py-1 text-xs font-bold border border-slate-300 dark:border-neutral-600 bg-white dark:bg-[#171515] text-slate-700 dark:text-slate-200 hover:border-[#2760EA] transition">يوم</button>
+            <button type="button" data-hide-hours="72" class="cfg-hide-preset rounded-full px-3 py-1 text-xs font-bold border border-slate-300 dark:border-neutral-600 bg-white dark:bg-[#171515] text-slate-700 dark:text-slate-200 hover:border-[#2760EA] transition">3 أيام</button>
+            <button type="button" data-hide-hours="168" class="cfg-hide-preset rounded-full px-3 py-1 text-xs font-bold border border-slate-300 dark:border-neutral-600 bg-white dark:bg-[#171515] text-slate-700 dark:text-slate-200 hover:border-[#2760EA] transition">أسبوع</button>
+          </div>
+
+          <input
+            id="cfg-hide-after-hours"
+            type="number"
+            min="0"
+            step="0.5"
+            dir="ltr"
+            placeholder="0"
+            class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
+          />
+          <p id="cfg-expiry-status" class="text-xs font-semibold text-slate-600 dark:text-slate-300"></p>
+        </div>
+
         <p id="app-config-error" class="hidden text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
 
         <div class="flex gap-2.5 pt-2">
@@ -1268,6 +1319,12 @@
       const cfgApkSizeInput = document.getElementById('cfg-apk-size');
       const cfgForceUpdateInput = document.getElementById('cfg-force-update');
       const cfgUpdateNotesInput = document.getElementById('cfg-update-notes');
+      const cfgTargetTypeSelect = document.getElementById('cfg-target-type');
+      const cfgTargetUserWrap = document.getElementById('cfg-target-user-wrap');
+      const cfgTargetUserSelect = document.getElementById('cfg-target-user');
+      const cfgHideAfterHoursInput = document.getElementById('cfg-hide-after-hours');
+      const cfgHidePresetButtons = Array.from(document.querySelectorAll('.cfg-hide-preset'));
+      const cfgExpiryStatus = document.getElementById('cfg-expiry-status');
       const appConfigError = document.getElementById('app-config-error');
       const appConfigSubmitBtn = document.getElementById('app-config-submit-btn');
 
@@ -2859,6 +2916,100 @@
       // ---------------------------------------------------------------------
       // App Config Modal Logic (app_config)
       // ---------------------------------------------------------------------
+      function populateCfgTargetUsers(selectedUser = '') {
+        const usernames = Object.keys(usersCache).filter((u) => isValidUsername(u)).sort();
+        const cleanSelected = String(selectedUser || '').trim();
+        cfgTargetUserSelect.innerHTML = '';
+
+        const placeholderOpt = document.createElement('option');
+        placeholderOpt.value = '';
+        placeholderOpt.textContent = usernames.length > 0 ? '-- اختر مستخدماً --' : 'لا يوجد مستخدمون حالياً';
+        cfgTargetUserSelect.appendChild(placeholderOpt);
+
+        usernames.forEach((uname) => {
+          const opt = document.createElement('option');
+          opt.value = uname;
+          opt.textContent = `@${uname}`;
+          cfgTargetUserSelect.appendChild(opt);
+        });
+
+        if (cleanSelected && !usernames.includes(cleanSelected)) {
+          const legacyOpt = document.createElement('option');
+          legacyOpt.value = cleanSelected;
+          legacyOpt.textContent = `@${cleanSelected} (محفوظ)`;
+          cfgTargetUserSelect.appendChild(legacyOpt);
+        }
+
+        cfgTargetUserSelect.value = cleanSelected;
+      }
+
+      function syncCfgTargetUserVisibility() {
+        const isSpecificUser = cfgTargetTypeSelect.value === 'user';
+        cfgTargetUserWrap.classList.toggle('hidden', !isSpecificUser);
+      }
+
+      function highlightCfgHidePresets(hoursValue) {
+        const numericHours = Number(hoursValue) || 0;
+        cfgHidePresetButtons.forEach((btn) => {
+          const presetHours = Number(btn.getAttribute('data-hide-hours'));
+          const isActive = Math.abs(presetHours - numericHours) < 0.001;
+          btn.className = isActive
+            ? 'cfg-hide-preset rounded-full px-3 py-1 text-xs font-extrabold border border-[#2760EA] bg-[#2760EA] text-white transition'
+            : 'cfg-hide-preset rounded-full px-3 py-1 text-xs font-bold border border-slate-300 dark:border-neutral-600 bg-white dark:bg-[#171515] text-slate-700 dark:text-slate-200 hover:border-[#2760EA] transition';
+        });
+      }
+
+      function formatArabicDateTime(epochMs) {
+        try {
+          return new Date(epochMs).toLocaleString('ar-EG', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+        } catch (_e) {
+          return new Date(epochMs).toISOString();
+        }
+      }
+
+      function updateCfgExpiryStatus(isInitialLoad = false) {
+        const rawHours = Math.max(0, Number(cfgHideAfterHoursInput.value) || 0);
+        highlightCfgHidePresets(rawHours);
+
+        const savedExpiresAt = Math.max(0, Number(appConfigCache.expires_at) || 0);
+        if (rawHours <= 0) {
+          cfgExpiryStatus.className = 'text-xs font-semibold text-slate-600 dark:text-slate-300';
+          cfgExpiryStatus.textContent = 'يبقى إشعار التحديث ظاهراً حتى يتم التحديث أو تغيير الإعدادات.';
+          return;
+        }
+
+        if (isInitialLoad && savedExpiresAt > 0) {
+          const formatted = formatArabicDateTime(savedExpiresAt);
+          if (Date.now() >= savedExpiresAt) {
+            cfgExpiryStatus.className = 'text-xs font-bold text-[#CD2022] dark:text-rose-400';
+            cfgExpiryStatus.textContent = `انتهت مهلة الإشعار الحالي في: ${formatted} (سيُعاد حساب المهلة عند النشر).`;
+          } else {
+            cfgExpiryStatus.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
+            cfgExpiryStatus.textContent = `ينتهي الإشعار الحالي ويختفي تلقائياً في: ${formatted}`;
+          }
+          return;
+        }
+
+        const previewExpiresAt = Date.now() + Math.round(rawHours * 3600000);
+        cfgExpiryStatus.className = 'text-xs font-bold text-[#2760EA] dark:text-blue-400';
+        cfgExpiryStatus.textContent = `عند النشر الآن سيختفي الإشعار تلقائياً في: ${formatArabicDateTime(previewExpiresAt)}`;
+      }
+
+      cfgTargetTypeSelect.addEventListener('change', syncCfgTargetUserVisibility);
+      cfgHideAfterHoursInput.addEventListener('input', () => updateCfgExpiryStatus(false));
+      cfgHidePresetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          cfgHideAfterHoursInput.value = btn.getAttribute('data-hide-hours') || '0';
+          updateCfgExpiryStatus(false);
+        });
+      });
+
       async function openAppConfigModal() {
         appConfigError.classList.add('hidden');
         appConfigModal.classList.remove('hidden');
@@ -2877,6 +3028,16 @@
         cfgApkSizeInput.value = String(Number(appConfigCache.apk_size_mb) || 0);
         cfgForceUpdateInput.checked = Boolean(appConfigCache.force_update);
         cfgUpdateNotesInput.value = String(appConfigCache.update_notes || '');
+
+        const savedTargetType = String(appConfigCache.target_type || 'all').trim().toLowerCase() === 'user' ? 'user' : 'all';
+        const savedTargetUser = String(appConfigCache.target_user || '').trim();
+        cfgTargetTypeSelect.value = savedTargetType;
+        populateCfgTargetUsers(savedTargetUser);
+        syncCfgTargetUserVisibility();
+
+        const savedHideHours = Math.max(0, Number(appConfigCache.hide_after_hours) || 0);
+        cfgHideAfterHoursInput.value = savedHideHours > 0 ? String(savedHideHours) : '0';
+        updateCfgExpiryStatus(true);
       }
 
       function closeAppConfigModal() {
@@ -2897,6 +3058,12 @@
         const apkSizeMb = Math.max(0, Number(cfgApkSizeInput.value) || 0);
         const forceUpdate = Boolean(cfgForceUpdateInput.checked);
         const updateNotes = cfgUpdateNotesInput.value.trim();
+        const targetType = cfgTargetTypeSelect.value === 'user' ? 'user' : 'all';
+        const targetUser = targetType === 'user' ? cfgTargetUserSelect.value.trim() : '';
+        const hideAfterHoursRaw = Number(cfgHideAfterHoursInput.value);
+        const hideAfterHours = Number.isFinite(hideAfterHoursRaw) && hideAfterHoursRaw > 0
+          ? Math.round(hideAfterHoursRaw * 100) / 100
+          : 0;
 
         if (!Number.isFinite(versionCode) || versionCode < 1) {
           appConfigError.textContent = 'رقم الإصدار يجب أن يكون رقماً صحيحاً أكبر من 0.';
@@ -2913,6 +3080,15 @@
           appConfigError.classList.remove('hidden');
           return;
         }
+        if (targetType === 'user' && !targetUser) {
+          appConfigError.textContent = 'يرجى اختيار المستخدم المستهدف بالتحديث.';
+          appConfigError.classList.remove('hidden');
+          return;
+        }
+
+        const expiresAt = hideAfterHours > 0
+          ? Date.now() + Math.round(hideAfterHours * 3600000)
+          : 0;
 
         appConfigSubmitBtn.disabled = true;
         appConfigSubmitBtn.textContent = 'جاري النشر...';
@@ -2924,6 +3100,10 @@
             apk_size_mb: Math.round(apkSizeMb * 100) / 100,
             force_update: forceUpdate,
             update_notes: updateNotes,
+            target_type: targetType,
+            target_user: targetUser,
+            hide_after_hours: hideAfterHours,
+            expires_at: expiresAt,
           };
           const res = await rtdbFetch(`${FIREBASE_BASE_URL}/app_config.json`, {
             method: 'PUT',

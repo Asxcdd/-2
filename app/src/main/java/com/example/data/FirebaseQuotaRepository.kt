@@ -992,13 +992,22 @@ class FirebaseQuotaRepository(private val context: Context) {
         val apkSizeMb = snapshot.child("apk_size_mb").toDoubleSafe(0.0).coerceAtLeast(0.0)
         val updateNotes = snapshot.child("update_notes").toStringSafe()?.trim().orEmpty()
         val forceUpdate = snapshot.child("force_update").toBooleanSafe(false)
+        val rawTargetType = snapshot.child("target_type").toStringSafe()?.trim()?.lowercase().orEmpty()
+        val targetType = if (rawTargetType == "user") "user" else "all"
+        val targetUser = snapshot.child("target_user").toStringSafe()?.trim().orEmpty()
+        val expiresAt = snapshot.child("expires_at").toLongSafe(0L).coerceAtLeast(0L)
+        val hideAfterHours = snapshot.child("hide_after_hours").toDoubleSafe(0.0).coerceAtLeast(0.0)
         return AppUpdateConfig(
             latestVersionCode = latestVersionCode,
             latestVersionName = latestVersionName,
             apkUrl = apkUrl,
             apkSizeMb = roundMbTo2Decimals(apkSizeMb),
             updateNotes = updateNotes,
-            forceUpdate = forceUpdate
+            forceUpdate = forceUpdate,
+            targetType = targetType,
+            targetUser = targetUser,
+            expiresAt = expiresAt,
+            hideAfterHours = hideAfterHours
         )
     }
 

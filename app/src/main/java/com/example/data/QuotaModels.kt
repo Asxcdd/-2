@@ -39,7 +39,11 @@ data class AppUpdateConfig(
     val apkUrl: String = "",
     val apkSizeMb: Double = 0.0,
     val updateNotes: String = "",
-    val forceUpdate: Boolean = false
+    val forceUpdate: Boolean = false,
+    val targetType: String = "all",
+    val targetUser: String = "",
+    val expiresAt: Long = 0L,
+    val hideAfterHours: Double = 0.0
 )
 
 enum class NetworkMode(

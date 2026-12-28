@@ -89,11 +89,25 @@ object AppUpdateManager {
 
     fun fromAppConfig(
         config: AppUpdateConfig,
-        installedVersionCode: Int = BuildConfig.VERSION_CODE
+        installedVersionCode: Int = BuildConfig.VERSION_CODE,
+        currentUsername: String = "",
+        nowMs: Long = System.currentTimeMillis()
     ): UpdateCheckResult {
         val url = config.apkUrl.trim()
         if (config.latestVersionCode <= 0 || url.isEmpty() || !url.startsWith("https://", ignoreCase = true)) {
             return UpdateCheckResult.SkippedOrUnavailable
+        }
+        // Hide the prompt automatically once its configured deadline has passed.
+        if (config.expiresAt > 0L && nowMs >= config.expiresAt) {
+            return UpdateCheckResult.SkippedOrUnavailable
+        }
+        // When targeted to a single user, suppress the prompt for everyone else.
+        if (config.targetType.equals("user", ignoreCase = true)) {
+            val expectedUser = config.targetUser.trim().lowercase()
+            val activeUser = currentUsername.trim().lowercase()
+            if (expectedUser.isEmpty() || activeUser.isEmpty() || expectedUser != activeUser) {
+                return UpdateCheckResult.SkippedOrUnavailable
+            }
         }
         return if (isNewerVersion(config.latestVersionCode, installedVersionCode)) {
             UpdateCheckResult.UpdateAvailable(

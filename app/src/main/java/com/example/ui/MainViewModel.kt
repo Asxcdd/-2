@@ -8,6 +8,7 @@ import com.example.data.AppConfigRemoteUpdate
 import com.example.data.AppQuotaRule
 import com.example.data.AppQuotasCodec
 import com.example.data.AppThemePreset
+import com.example.data.AppUpdateConfig
 import com.example.data.AuthResult
 import com.example.data.BYTES_PER_MB
 import com.example.data.DataFormatter
@@ -30,10 +31,13 @@ import com.example.updater.UpdateDialogState
 import com.example.updater.canDismissUpdateState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -83,6 +87,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val uiFlags = MutableStateFlow(LocalUiFlags())
     private var dismissedUpdateVersionCode: Int? = null
     private var activeDownloadJob: Job? = null
+    private var latestAppConfig: AppUpdateConfig? = null
+    private var updateExpiryJob: Job? = null
 
     val uiState: StateFlow<MainUiState> = combine(
         uiFlags,
@@ -163,24 +169,61 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.observeAppConfig().collect { update ->
                 if (update is AppConfigRemoteUpdate.Updated) {
-                    val result = AppUpdateManager.fromAppConfig(
-                        config = update.config,
-                        installedVersionCode = BuildConfig.VERSION_CODE
-                    )
-                    if (result is UpdateCheckResult.UpdateAvailable) {
-                        val info = result.info
-                        if (info.versionCode != dismissedUpdateVersionCode) {
-                            uiFlags.update { flags ->
-                                when (flags.updateDialogState) {
-                                    is UpdateDialogState.Hidden,
-                                    is UpdateDialogState.Available -> {
-                                        flags.copy(updateDialogState = UpdateDialogState.Available(info))
-                                    }
-                                    else -> flags
-                                }
-                            }
+                    latestAppConfig = update.config
+                    evaluateLatestAppConfig()
+                }
+            }
+        }
+        viewModelScope.launch {
+            QuotaRuntimeState.status
+                .map { if (it.isLoggedIn) it.username.trim() else "" }
+                .distinctUntilChanged()
+                .collect {
+                    evaluateLatestAppConfig()
+                }
+        }
+    }
+
+    private fun evaluateLatestAppConfig() {
+        updateExpiryJob?.cancel()
+        updateExpiryJob = null
+        val config = latestAppConfig ?: return
+        val nowMs = System.currentTimeMillis()
+        val snap = QuotaRuntimeState.status.value
+        val activeUsername = if (snap.isLoggedIn) snap.username else ""
+
+        val result = AppUpdateManager.fromAppConfig(
+            config = config,
+            installedVersionCode = BuildConfig.VERSION_CODE,
+            currentUsername = activeUsername,
+            nowMs = nowMs
+        )
+        if (result is UpdateCheckResult.UpdateAvailable) {
+            val info = result.info
+            if (info.versionCode != dismissedUpdateVersionCode) {
+                uiFlags.update { flags ->
+                    when (flags.updateDialogState) {
+                        is UpdateDialogState.Hidden,
+                        is UpdateDialogState.Available -> {
+                            flags.copy(updateDialogState = UpdateDialogState.Available(info))
                         }
+                        else -> flags
                     }
+                }
+            }
+            if (config.expiresAt > nowMs) {
+                val waitMs = (config.expiresAt - nowMs).coerceAtLeast(1_000L)
+                updateExpiryJob = viewModelScope.launch {
+                    delay(waitMs)
+                    evaluateLatestAppConfig()
+                }
+            }
+        } else {
+            uiFlags.update { flags ->
+                if (flags.updateDialogState is UpdateDialogState.Available) {
+                    flags.copy(updateDialogState = UpdateDialogState.Hidden)
+                } else {
+                    flags
                 }
             }
         }

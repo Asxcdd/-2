@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +51,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -92,6 +95,8 @@ import com.example.data.AdminAppConfig
 import com.example.data.AdminGiftItem
 import com.example.data.AdminUserItem
 import com.example.ui.theme.GigatakCrimson
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 @Composable
@@ -531,6 +536,7 @@ private fun AdminDashboardView(
 
                 else -> AdminAppConfigTabContent(
                     config = state.appConfig,
+                    usernames = state.users.map { it.username },
                     isBusy = state.isActionBusy,
                     onSave = onSaveAppConfig
                 )
@@ -955,9 +961,11 @@ private fun AdminGiftsTabContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AdminAppConfigTabContent(
     config: AdminAppConfig,
+    usernames: List<String>,
     isBusy: Boolean,
     onSave: (AdminAppConfig) -> Unit
 ) {
@@ -967,6 +975,18 @@ private fun AdminAppConfigTabContent(
     var apkSizeMb by remember(config) { mutableStateOf(config.apkSizeMb.toString()) }
     var forceUpdate by remember(config) { mutableStateOf(config.forceUpdate) }
     var notes by remember(config) { mutableStateOf(config.updateNotes) }
+    var targetType by remember(config) { mutableStateOf(if (config.targetType == "user") "user" else "all") }
+    var targetUser by remember(config) {
+        mutableStateOf(config.targetUser.ifBlank { usernames.firstOrNull().orEmpty() })
+    }
+    var hideAfterHoursText by remember(config) {
+        mutableStateOf(
+            if (config.hideAfterHours > 0.0) {
+                if (config.hideAfterHours % 1.0 == 0.0) config.hideAfterHours.toInt().toString()
+                else config.hideAfterHours.toString()
+            } else "0"
+        )
+    }
 
     LaunchedEffect(config) {
         versionCode = config.latestVersionCode.toString()
@@ -975,6 +995,24 @@ private fun AdminAppConfigTabContent(
         apkSizeMb = config.apkSizeMb.toString()
         forceUpdate = config.forceUpdate
         notes = config.updateNotes
+        targetType = if (config.targetType == "user") "user" else "all"
+        targetUser = config.targetUser.ifBlank { usernames.firstOrNull().orEmpty() }
+        hideAfterHoursText = if (config.hideAfterHours > 0.0) {
+            if (config.hideAfterHours % 1.0 == 0.0) config.hideAfterHours.toInt().toString()
+            else config.hideAfterHours.toString()
+        } else "0"
+    }
+
+    val presetHours = remember {
+        listOf(
+            0 to "بدون انتهاء",
+            1 to "ساعة",
+            6 to "6 ساعات",
+            12 to "12 ساعة",
+            24 to "يوم",
+            72 to "3 أيام",
+            168 to "أسبوع"
+        )
     }
 
     Column(
@@ -1053,6 +1091,100 @@ private fun AdminAppConfigTabContent(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                // Target Audience Selector (All vs Specific User)
+                Text(
+                    text = "الفئة المستهدفة بالتحديث",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = targetType == "all",
+                        onClick = { targetType = "all" },
+                        label = { Text("جميع المستخدمين") },
+                        modifier = Modifier.testTag("cfg_target_all_chip")
+                    )
+                    FilterChip(
+                        selected = targetType == "user",
+                        onClick = { targetType = "user" },
+                        label = { Text("مستخدم محدد") },
+                        modifier = Modifier.testTag("cfg_target_user_chip")
+                    )
+                }
+
+                if (targetType == "user") {
+                    if (usernames.isEmpty()) {
+                        Text(
+                            text = "لا يوجد مستخدمون مسجّلون حالياً.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    } else {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            usernames.forEach { uname ->
+                                FilterChip(
+                                    selected = targetUser == uname,
+                                    onClick = { targetUser = uname },
+                                    label = { Text("@$uname") }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                // Auto-Hide Deadline Selector
+                Text(
+                    text = "إخفاء إشعار التحديث تلقائياً بعد (ساعات)",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "لو المستخدم لم يحدّث خلال المدة المحددة، سيختفي الإشعار تلقائياً (0 = لا يختفي أبداً).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val currentHours = hideAfterHoursText.trim().toDoubleOrNull() ?: 0.0
+                    presetHours.forEach { (hrs, label) ->
+                        FilterChip(
+                            selected = currentHours == hrs.toDouble(),
+                            onClick = { hideAfterHoursText = hrs.toString() },
+                            label = { Text(label) }
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = hideAfterHoursText,
+                    onValueChange = { hideAfterHoursText = it },
+                    label = { Text("مدة مخصصة بالساعات (0 = بدون انتهاء)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("cfg_hide_after_hours_input")
+                )
+
+                if (config.expiresAt > 0L) {
+                    val formattedExpiry = remember(config.expiresAt) {
+                        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+                            .format(Date(config.expiresAt))
+                    }
+                    val expiredNow = System.currentTimeMillis() >= config.expiresAt
+                    Text(
+                        text = if (expiredNow) {
+                            "الحالة الحالية: انتهت مدة الإشعار ($formattedExpiry) ومخفي عن المستخدمين."
+                        } else {
+                            "الحالة الحالية: سيختفي الإشعار تلقائياً في $formattedExpiry"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (expiredNow) Color(0xFFB45309) else Color(0xFF15803D)
+                    )
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -1065,8 +1197,17 @@ private fun AdminAppConfigTabContent(
                 OutlinedButton(
                     enabled = !isBusy,
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .testTag("cfg_save_button"),
                     onClick = {
+                        val hours = hideAfterHoursText.trim().toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.0
+                        val resolvedExpiresAt = if (hours > 0.0) {
+                            System.currentTimeMillis() + (hours * 3_600_000.0).toLong()
+                        } else {
+                            0L
+                        }
                         onSave(
                             AdminAppConfig(
                                 latestVersionCode = versionCode.trim().toIntOrNull() ?: 0,
@@ -1074,7 +1215,11 @@ private fun AdminAppConfigTabContent(
                                 apkUrl = apkUrl.trim(),
                                 apkSizeMb = apkSizeMb.trim().toDoubleOrNull() ?: 0.0,
                                 forceUpdate = forceUpdate,
-                                updateNotes = notes.trim()
+                                updateNotes = notes.trim(),
+                                targetType = targetType,
+                                targetUser = if (targetType == "user") targetUser.trim() else "",
+                                expiresAt = resolvedExpiresAt,
+                                hideAfterHours = hours
                             )
                         )
                     }

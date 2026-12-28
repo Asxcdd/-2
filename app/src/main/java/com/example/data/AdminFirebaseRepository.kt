@@ -57,7 +57,11 @@ data class AdminAppConfig(
     val apkUrl: String = "",
     val apkSizeMb: Double = 0.0,
     val forceUpdate: Boolean = false,
-    val updateNotes: String = ""
+    val updateNotes: String = "",
+    val targetType: String = "all",
+    val targetUser: String = "",
+    val expiresAt: Long = 0L,
+    val hideAfterHours: Double = 0.0
 )
 
 data class AdminOverviewData(
@@ -221,13 +225,18 @@ class AdminFirebaseRepository(private val context: Context) {
         gifts.sortByDescending { it.createdAt }
 
         val appConfig = if (configSnap != null && configSnap.exists()) {
+            val rawTargetType = configSnap.child("target_type").asText("all").trim().lowercase(Locale.ROOT)
             AdminAppConfig(
                 latestVersionCode = configSnap.child("latest_version_code").asLong(1L).toInt().coerceAtLeast(1),
                 latestVersionName = configSnap.child("latest_version_name").asText(""),
                 apkUrl = configSnap.child("apk_url").asText(""),
                 apkSizeMb = configSnap.child("apk_size_mb").asDouble(0.0),
                 forceUpdate = configSnap.child("force_update").asBool(false),
-                updateNotes = configSnap.child("update_notes").asText("")
+                updateNotes = configSnap.child("update_notes").asText(""),
+                targetType = if (rawTargetType == "user") "user" else "all",
+                targetUser = configSnap.child("target_user").asText("").trim(),
+                expiresAt = configSnap.child("expires_at").asLong(0L).coerceAtLeast(0L),
+                hideAfterHours = configSnap.child("hide_after_hours").asDouble(0.0).coerceAtLeast(0.0)
             )
         } else {
             AdminAppConfig()
@@ -441,16 +450,26 @@ class AdminFirebaseRepository(private val context: Context) {
         if (!config.apkUrl.trim().startsWith("https://", ignoreCase = true)) {
             return Result.failure(IllegalArgumentException("رابط ملف APK يجب أن يبدأ بـ https://"))
         }
+        val normalizedTargetType = if (config.targetType.equals("user", ignoreCase = true)) "user" else "all"
+        val cleanTargetUser = if (normalizedTargetType == "user") config.targetUser.trim() else ""
+        if (normalizedTargetType == "user" && cleanTargetUser.isEmpty()) {
+            return Result.failure(IllegalArgumentException("يرجى اختيار المستخدم المستهدف بالتحديث."))
+        }
         val db = adminDb()
             ?: return Result.failure(IllegalStateException("تعذر الاتصال بقاعدة البيانات."))
         val roundedSize = (config.apkSizeMb.coerceAtLeast(0.0) * 100.0).roundToLong() / 100.0
+        val roundedHours = (config.hideAfterHours.coerceAtLeast(0.0) * 100.0).roundToLong() / 100.0
         val payload = mapOf<String, Any>(
             "latest_version_code" to config.latestVersionCode,
             "latest_version_name" to config.latestVersionName.trim(),
             "apk_url" to config.apkUrl.trim(),
             "apk_size_mb" to roundedSize,
             "force_update" to config.forceUpdate,
-            "update_notes" to config.updateNotes.trim()
+            "update_notes" to config.updateNotes.trim(),
+            "target_type" to normalizedTargetType,
+            "target_user" to cleanTargetUser,
+            "expires_at" to config.expiresAt.coerceAtLeast(0L),
+            "hide_after_hours" to roundedHours
         )
         return db.reference.child("app_config").awaitSetValue(payload)
             .recoverCatching { throw Exception(mapDbError(it)) }
