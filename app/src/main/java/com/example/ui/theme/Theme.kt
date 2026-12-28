@@ -14,113 +14,113 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.data.AppThemePreset
 
-private val EmeraldCyberColorScheme = darkColorScheme(
-    primary = Cyan400,
-    onPrimary = Slate950,
-    primaryContainer = Cyan950,
-    onPrimaryContainer = Cyan400,
-    secondary = Emerald400,
-    onSecondary = Slate950,
-    secondaryContainer = Emerald950,
-    onSecondaryContainer = Emerald400,
-    tertiary = Amber400,
-    onTertiary = Slate950,
-    tertiaryContainer = Amber950,
-    onTertiaryContainer = Amber400,
-    error = Coral400,
-    onError = Slate950,
-    errorContainer = Coral950,
-    onErrorContainer = Coral400,
-    background = Slate950,
-    onBackground = Slate50,
-    surface = Slate900,
-    onSurface = Slate50,
-    surfaceVariant = Slate850,
-    onSurfaceVariant = Slate400,
-    surfaceContainerLow = Slate900,
-    surfaceContainer = Slate850,
-    surfaceContainerHigh = Slate800,
-    outline = Slate700,
-    outlineVariant = Slate800
+private val GigatakObsidianColorScheme = darkColorScheme(
+    primary = GigatakRedBright,
+    onPrimary = Color.White,
+    primaryContainer = GigatakRedTintDark,
+    onPrimaryContainer = GigatakOnRedTintDark,
+    secondary = HealthyGreen,
+    onSecondary = Obsidian950,
+    secondaryContainer = HealthyGreenContainerDark,
+    onSecondaryContainer = HealthyGreen,
+    tertiary = WarningAmber,
+    onTertiary = Obsidian950,
+    tertiaryContainer = WarningAmberContainerDark,
+    onTertiaryContainer = WarningAmber,
+    error = AlertRose,
+    onError = Obsidian950,
+    errorContainer = AlertRoseContainerDark,
+    onErrorContainer = AlertRose,
+    background = Obsidian950,
+    onBackground = NeutralTextDark,
+    surface = Obsidian900,
+    onSurface = NeutralTextDark,
+    surfaceVariant = Obsidian850,
+    onSurfaceVariant = NeutralMutedDark,
+    surfaceContainerLow = Obsidian900,
+    surfaceContainer = Obsidian850,
+    surfaceContainerHigh = Obsidian800,
+    outline = Obsidian700,
+    outlineVariant = Obsidian800
 )
 
-private val AuroraVioletColorScheme = darkColorScheme(
-    primary = VioletPrimary,
-    onPrimary = VioletBg,
-    primaryContainer = VioletPrimaryContainer,
-    onPrimaryContainer = VioletPrimary,
-    secondary = VioletSecondary,
-    onSecondary = VioletBg,
-    secondaryContainer = VioletSecondaryContainer,
-    onSecondaryContainer = VioletSecondary,
-    tertiary = VioletTertiary,
-    onTertiary = VioletBg,
-    tertiaryContainer = VioletTertiaryContainer,
-    onTertiaryContainer = VioletTertiary,
-    error = Coral400,
-    onError = VioletBg,
-    errorContainer = Coral950,
-    onErrorContainer = Coral400,
-    background = VioletBg,
-    onBackground = Slate50,
-    surface = VioletSurface,
-    onSurface = Slate50,
-    surfaceVariant = VioletSurfaceVariant,
-    onSurfaceVariant = VioletMutedText,
-    surfaceContainerLow = VioletSurface,
-    surfaceContainer = VioletSurfaceVariant,
-    surfaceContainerHigh = VioletSurfaceHigh,
-    outline = VioletOutline,
-    outlineVariant = VioletSurfaceHigh
+private val GraphiteCrimsonColorScheme = darkColorScheme(
+    primary = GraphitePrimary,
+    onPrimary = Color.White,
+    primaryContainer = GraphitePrimaryContainer,
+    onPrimaryContainer = GigatakOnRedTintDark,
+    secondary = GraphiteSecondary,
+    onSecondary = GraphiteBg,
+    secondaryContainer = GraphiteSecondaryContainer,
+    onSecondaryContainer = GraphiteSecondary,
+    tertiary = GraphiteTertiary,
+    onTertiary = GraphiteBg,
+    tertiaryContainer = GraphiteTertiaryContainer,
+    onTertiaryContainer = GraphiteTertiary,
+    error = AlertRose,
+    onError = GraphiteBg,
+    errorContainer = AlertRoseContainerDark,
+    onErrorContainer = AlertRose,
+    background = GraphiteBg,
+    onBackground = NeutralTextDark,
+    surface = GraphiteSurface,
+    onSurface = NeutralTextDark,
+    surfaceVariant = GraphiteSurfaceVariant,
+    onSurfaceVariant = GraphiteMutedText,
+    surfaceContainerLow = GraphiteSurface,
+    surfaceContainer = GraphiteSurfaceVariant,
+    surfaceContainerHigh = GraphiteSurfaceHigh,
+    outline = GraphiteOutline,
+    outlineVariant = GraphiteSurfaceHigh
 )
 
-private val SunsetAmberColorScheme = darkColorScheme(
-    primary = SunsetPrimary,
-    onPrimary = SunsetBg,
-    primaryContainer = SunsetPrimaryContainer,
-    onPrimaryContainer = SunsetPrimary,
-    secondary = SunsetSecondary,
-    onSecondary = SunsetBg,
-    secondaryContainer = SunsetSecondaryContainer,
-    onSecondaryContainer = SunsetSecondary,
-    tertiary = SunsetTertiary,
-    onTertiary = SunsetBg,
-    tertiaryContainer = SunsetTertiaryContainer,
-    onTertiaryContainer = SunsetTertiary,
-    error = Coral400,
-    onError = SunsetBg,
-    errorContainer = Coral950,
-    onErrorContainer = Coral400,
-    background = SunsetBg,
-    onBackground = Slate50,
-    surface = SunsetSurface,
-    onSurface = Slate50,
-    surfaceVariant = SunsetSurfaceVariant,
-    onSurfaceVariant = SunsetMutedText,
-    surfaceContainerLow = SunsetSurface,
-    surfaceContainer = SunsetSurfaceVariant,
-    surfaceContainerHigh = SunsetSurfaceHigh,
-    outline = SunsetOutline,
-    outlineVariant = SunsetSurfaceHigh
+private val EspressoRedColorScheme = darkColorScheme(
+    primary = EspressoPrimary,
+    onPrimary = Color.White,
+    primaryContainer = EspressoPrimaryContainer,
+    onPrimaryContainer = GigatakOnRedTintDark,
+    secondary = EspressoSecondary,
+    onSecondary = EspressoBg,
+    secondaryContainer = EspressoSecondaryContainer,
+    onSecondaryContainer = EspressoSecondary,
+    tertiary = EspressoTertiary,
+    onTertiary = EspressoBg,
+    tertiaryContainer = EspressoTertiaryContainer,
+    onTertiaryContainer = EspressoTertiary,
+    error = AlertRose,
+    onError = EspressoBg,
+    errorContainer = AlertRoseContainerDark,
+    onErrorContainer = AlertRose,
+    background = EspressoBg,
+    onBackground = NeutralTextDark,
+    surface = EspressoSurface,
+    onSurface = NeutralTextDark,
+    surfaceVariant = EspressoSurfaceVariant,
+    onSurfaceVariant = EspressoMutedText,
+    surfaceContainerLow = EspressoSurface,
+    surfaceContainer = EspressoSurfaceVariant,
+    surfaceContainerHigh = EspressoSurfaceHigh,
+    outline = EspressoOutline,
+    outlineVariant = EspressoSurfaceHigh
 )
 
 private val CrispDaylightColorScheme = lightColorScheme(
-    primary = DaylightPrimary,
+    primary = GigatakCrimson,
     onPrimary = Color.White,
-    primaryContainer = DaylightPrimaryContainer,
-    onPrimaryContainer = Cyan950,
-    secondary = DaylightSecondary,
+    primaryContainer = GigatakRedTintLight,
+    onPrimaryContainer = GigatakOnRedTintLight,
+    secondary = HealthyGreenDark,
     onSecondary = Color.White,
-    secondaryContainer = DaylightSecondaryContainer,
-    onSecondaryContainer = Emerald950,
-    tertiary = DaylightTertiary,
+    secondaryContainer = HealthyGreenContainerLight,
+    onSecondaryContainer = Color(0xFF0B3D1E),
+    tertiary = WarningAmberDark,
     onTertiary = Color.White,
-    tertiaryContainer = DaylightTertiaryContainer,
-    onTertiaryContainer = Amber950,
-    error = Coral500,
+    tertiaryContainer = WarningAmberContainerLight,
+    onTertiaryContainer = Color(0xFF4B2804),
+    error = AlertRoseDark,
     onError = Color.White,
-    errorContainer = Color(0xFFFFE4E6),
-    onErrorContainer = Coral950,
+    errorContainer = AlertRoseContainerLight,
+    onErrorContainer = Color(0xFF5D0A22),
     background = DaylightBg,
     onBackground = DaylightText,
     surface = DaylightSurface,
@@ -143,16 +143,16 @@ data class ThemeSwatchColors(
 )
 
 fun AppThemePreset.swatchColors(): ThemeSwatchColors = when (this) {
-    AppThemePreset.EMERALD_CYBER -> ThemeSwatchColors(Slate950, Slate900, Cyan400, Emerald400, Amber400)
-    AppThemePreset.AURORA_VIOLET -> ThemeSwatchColors(VioletBg, VioletSurface, VioletPrimary, VioletSecondary, VioletTertiary)
-    AppThemePreset.SUNSET_AMBER -> ThemeSwatchColors(SunsetBg, SunsetSurface, SunsetPrimary, SunsetSecondary, SunsetTertiary)
-    AppThemePreset.CRISP_DAYLIGHT -> ThemeSwatchColors(DaylightBg, DaylightSurface, DaylightPrimary, DaylightSecondary, DaylightTertiary)
+    AppThemePreset.EMERALD_CYBER -> ThemeSwatchColors(Obsidian950, Obsidian900, GigatakRedBright, HealthyGreen, WarningAmber)
+    AppThemePreset.AURORA_VIOLET -> ThemeSwatchColors(GraphiteBg, GraphiteSurface, GraphitePrimary, GraphiteSecondary, GraphiteTertiary)
+    AppThemePreset.SUNSET_AMBER -> ThemeSwatchColors(EspressoBg, EspressoSurface, EspressoPrimary, EspressoSecondary, EspressoTertiary)
+    AppThemePreset.CRISP_DAYLIGHT -> ThemeSwatchColors(DaylightBg, DaylightSurface, GigatakCrimson, HealthyGreenDark, WarningAmberDark)
 }
 
 fun AppThemePreset.toColorScheme(): ColorScheme = when (this) {
-    AppThemePreset.EMERALD_CYBER -> EmeraldCyberColorScheme
-    AppThemePreset.AURORA_VIOLET -> AuroraVioletColorScheme
-    AppThemePreset.SUNSET_AMBER -> SunsetAmberColorScheme
+    AppThemePreset.EMERALD_CYBER -> GigatakObsidianColorScheme
+    AppThemePreset.AURORA_VIOLET -> GraphiteCrimsonColorScheme
+    AppThemePreset.SUNSET_AMBER -> EspressoRedColorScheme
     AppThemePreset.CRISP_DAYLIGHT -> CrispDaylightColorScheme
 }
 
@@ -160,7 +160,7 @@ val AppShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
     large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(24.dp)
+    extraLarge = RoundedCornerShape(26.dp)
 )
 
 @Composable
@@ -175,7 +175,7 @@ private fun animateThemeColor(target: Color, label: String): Color {
 
 @Composable
 fun FamilyQuotaTheme(
-    themePreset: AppThemePreset = AppThemePreset.EMERALD_CYBER,
+    themePreset: AppThemePreset = AppThemePreset.CRISP_DAYLIGHT,
     content: @Composable () -> Unit
 ) {
     val targetScheme = themePreset.toColorScheme()

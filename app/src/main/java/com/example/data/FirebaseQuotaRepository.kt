@@ -2,6 +2,11 @@ package com.example.data
 
 import android.content.Context
 import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
@@ -11,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.security.MessageDigest
+import java.util.Locale
 import kotlin.coroutines.resume
 
 sealed interface AuthResult {
@@ -77,6 +83,95 @@ class FirebaseQuotaRepository(private val context: Context) {
 
     private fun userGiftsRef(username: String) = rootRef().child("user_gifts").child(username)
 
+    fun signOut() {
+        try {
+            if (isFirebaseConfigured()) {
+                FirebaseAuth.getInstance().signOut()
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun deriveAuthEmail(username: String): String =
+        "${username.trim().lowercase(Locale.ROOT)}@gigatak.app"
+
+    private fun deriveAuthPassword(username: String, rawPassword: String): String {
+        val material = "gigatak-auth-v1:${username.trim().lowercase(Locale.ROOT)}:$rawPassword"
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(material.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }.take(40)
+    }
+
+    private suspend fun signInWithEmail(email: String, password: String): Result<Unit> =
+        suspendCancellableCoroutine { continuation ->
+            FirebaseAuth.getInstance()
+                .signInWithEmailAndPassword(email, password)
+                .addOnSuccessListener {
+                    if (continuation.isActive) continuation.resume(Result.success(Unit))
+                }
+                .addOnFailureListener { error ->
+                    if (continuation.isActive) continuation.resume(Result.failure(error))
+                }
+        }
+
+    private suspend fun createUserWithEmail(email: String, password: String): Result<Unit> =
+        suspendCancellableCoroutine { continuation ->
+            FirebaseAuth.getInstance()
+                .createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener {
+                    if (continuation.isActive) continuation.resume(Result.success(Unit))
+                }
+                .addOnFailureListener { error ->
+                    if (continuation.isActive) continuation.resume(Result.failure(error))
+                }
+        }
+
+    private suspend fun deleteCurrentAuthUserSafely() {
+        val user = try {
+            FirebaseAuth.getInstance().currentUser
+        } catch (_: Exception) {
+            null
+        } ?: return
+        suspendCancellableCoroutine { continuation ->
+            user.delete()
+                .addOnCompleteListener {
+                    if (continuation.isActive) continuation.resume(Unit)
+                }
+        }
+        signOut()
+    }
+
+    private fun isCredentialFailure(error: Throwable?): Boolean {
+        val code = (error as? FirebaseAuthException)?.errorCode
+        return error is FirebaseAuthInvalidUserException ||
+            error is FirebaseAuthInvalidCredentialsException ||
+            code == "ERROR_INVALID_CREDENTIAL" ||
+            code == "ERROR_USER_NOT_FOUND" ||
+            code == "ERROR_WRONG_PASSWORD"
+    }
+
+    private fun mapAuthErrorMessage(error: Throwable?): String {
+        val code = (error as? FirebaseAuthException)?.errorCode
+        val raw = error?.localizedMessage.orEmpty()
+        return when {
+            isCredentialFailure(error) ||
+                raw.contains("credential is incorrect", ignoreCase = true) ||
+                raw.contains("INVALID_LOGIN_CREDENTIALS", ignoreCase = true) ->
+                "اسم المستخدم أو كلمة المرور غير صحيحة."
+            code == "ERROR_TOO_MANY_REQUESTS" || raw.contains("TOO_MANY", ignoreCase = true) ->
+                "تم إجراء محاولات كثيرة متتالية، يرجى الانتظار قليلاً ثم المحاولة مرة أخرى."
+            code == "ERROR_NETWORK_REQUEST_FAILED" || raw.contains("network", ignoreCase = true) ->
+                "تعذر الاتصال بالخادم، يرجى التحقق من اتصال الإنترنت."
+            code == "ERROR_OPERATION_NOT_ALLOWED" ->
+                "تسجيل الدخول عبر Email/Password غير مفعّل في Firebase Authentication."
+            raw.contains("permission denied", ignoreCase = true) ||
+                raw.contains("permission_denied", ignoreCase = true) ||
+                raw.contains("401") ->
+                "تم رفض صلاحية الوصول لقاعدة البيانات (Firebase Rules). تأكد من نشر القواعد الصحيحة."
+            else -> raw.ifBlank { "تعذر الاتصال بخدمة المصادقة، يرجى المحاولة لاحقاً." }
+        }
+    }
+
     suspend fun authenticateUser(rawUsername: String, rawPassword: String): AuthResult {
         val username = rawUsername.trim()
         if (!isValidUsername(username)) {
@@ -89,9 +184,33 @@ class FirebaseQuotaRepository(private val context: Context) {
             return AuthResult.NotConfigured
         }
 
+        val email = deriveAuthEmail(username)
+        val derivedPassword = deriveAuthPassword(username, rawPassword)
+        var createdNewAuthAccount = false
+
+        val signInAttempt = signInWithEmail(email, derivedPassword)
+        if (signInAttempt.isFailure) {
+            val signInError = signInAttempt.exceptionOrNull()
+            if (!isCredentialFailure(signInError)) {
+                return AuthResult.Error(mapAuthErrorMessage(signInError))
+            }
+            val createAttempt = createUserWithEmail(email, derivedPassword)
+            if (createAttempt.isFailure) {
+                val createError = createAttempt.exceptionOrNull()
+                return if (createError is FirebaseAuthUserCollisionException ||
+                    (createError as? FirebaseAuthException)?.errorCode == "ERROR_EMAIL_ALREADY_IN_USE"
+                ) {
+                    AuthResult.InvalidCredentials
+                } else {
+                    AuthResult.Error(mapAuthErrorMessage(createError))
+                }
+            }
+            createdNewAuthAccount = true
+        }
+
         return try {
             val userRef = usersRef().child(username)
-            suspendCancellableCoroutine { continuation ->
+            val result = suspendCancellableCoroutine<AuthResult> { continuation ->
                 userRef.get()
                     .addOnSuccessListener { snapshot ->
                         if (!continuation.isActive) return@addOnSuccessListener
@@ -129,9 +248,16 @@ class FirebaseQuotaRepository(private val context: Context) {
                         )
                     }
             }
+
+            if (result !is AuthResult.Success && createdNewAuthAccount) {
+                deleteCurrentAuthUserSafely()
+            }
+            result
         } catch (_: IllegalStateException) {
+            if (createdNewAuthAccount) deleteCurrentAuthUserSafely()
             AuthResult.NotConfigured
         } catch (e: Exception) {
+            if (createdNewAuthAccount) deleteCurrentAuthUserSafely()
             AuthResult.Error(e.localizedMessage ?: "حدث خطأ غير متوقع أثناء تسجيل الدخول.")
         }
     }

@@ -34,9 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.AppUpdateInfo
 import com.example.data.UpdateUiState
-import com.example.ui.theme.Amber400
-import com.example.ui.theme.Coral400
-import com.example.ui.theme.Cyan400
 
 @Composable
 fun UpdateDialog(
@@ -73,9 +70,9 @@ fun UpdateDialog(
         textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         icon = {
             val iconTint = when (state) {
-                is UpdateUiState.Error -> Coral400
-                is UpdateUiState.AwaitingInstallPermission -> Amber400
-                else -> Cyan400
+                is UpdateUiState.Error -> MaterialTheme.colorScheme.error
+                is UpdateUiState.AwaitingInstallPermission -> MaterialTheme.colorScheme.tertiary
+                else -> MaterialTheme.colorScheme.primary
             }
             val icon = when (state) {
                 is UpdateUiState.Error -> Icons.Rounded.WarningAmber
@@ -119,13 +116,13 @@ fun UpdateDialog(
                         if (info.forceUpdate) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = Amber400.copy(alpha = 0.14f),
+                                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = "هذا التحديث إجباري للاستمرار في استخدام التطبيق بأمان.",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Amber400,
+                                    color = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                                 )
                             }
@@ -180,7 +177,7 @@ fun UpdateDialog(
                                 text = "${state.progressPercent}%",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Cyan400
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -196,7 +193,7 @@ fun UpdateDialog(
                         Text(
                             text = state.message,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Coral400
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
 

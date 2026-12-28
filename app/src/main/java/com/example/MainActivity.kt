@@ -16,17 +16,22 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +39,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +47,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.example.ui.GigatakLogoBadge
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -50,8 +58,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.AdminPinDialog
+import com.example.ui.AdminPortalScreen
 import com.example.ui.AppUpdateDialog
 import com.example.ui.DashboardScreen
+import com.example.ui.IntroVideoScreen
 import com.example.ui.LoginScreen
 import com.example.ui.MainViewModel
 import com.example.ui.theme.FamilyQuotaTheme
@@ -65,12 +75,16 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 val viewModel: MainViewModel = viewModel()
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                var showIntro by rememberSaveable { mutableStateOf(true) }
+                var showAdminPortal by rememberSaveable { mutableStateOf(false) }
                 val view = LocalView.current
                 if (!view.isInEditMode) {
                     SideEffect {
                         val insetsController = WindowCompat.getInsetsController(window, view)
-                        insetsController.isAppearanceLightStatusBars = !uiState.themePreset.isDark
-                        insetsController.isAppearanceLightNavigationBars = !uiState.themePreset.isDark
+                        insetsController.isAppearanceLightStatusBars =
+                            !showIntro && !showAdminPortal && uiState.isInitializing && !uiState.themePreset.isDark
+                        insetsController.isAppearanceLightNavigationBars =
+                            !showIntro && !uiState.themePreset.isDark
                     }
                 }
                 FamilyQuotaTheme(themePreset = uiState.themePreset) {
@@ -139,9 +153,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    LaunchedEffect(uiState.snapshot.isLoggedIn) {
+                    LaunchedEffect(uiState.snapshot.isLoggedIn, showIntro) {
                         viewModel.refreshSystemCapabilities()
-                        if (uiState.snapshot.isLoggedIn &&
+                        if (!showIntro &&
+                            uiState.snapshot.isLoggedIn &&
                             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                             !notificationsGranted &&
                             !notificationsAutoPrompted
@@ -167,8 +182,9 @@ class MainActivity : ComponentActivity() {
 
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
-                        contentWindowInsets = WindowInsets.safeDrawing
+                        contentWindowInsets = WindowInsets(0, 0, 0, 0)
                     ) { innerPadding ->
+                        Box(modifier = Modifier.fillMaxSize()) {
                         val screenStage = when {
                             uiState.isInitializing -> 0
                             !uiState.snapshot.isLoggedIn -> 1
@@ -190,7 +206,25 @@ class MainActivity : ComponentActivity() {
                                         modifier = Modifier.fillMaxSize(),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        CircularProgressIndicator()
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                                        ) {
+                                            GigatakLogoBadge(
+                                                size = 92.dp,
+                                                cornerRadius = 24.dp,
+                                                padding = 8.dp
+                                            )
+                                            Text(
+                                                text = "جيجاتك",
+                                                style = MaterialTheme.typography.headlineMedium,
+                                                color = MaterialTheme.colorScheme.onBackground
+                                            )
+                                            CircularProgressIndicator(
+                                                color = MaterialTheme.colorScheme.primary,
+                                                strokeWidth = 3.dp
+                                            )
+                                        }
                                     }
                                 }
 
@@ -339,7 +373,8 @@ class MainActivity : ComponentActivity() {
                                             ) {
                                                 viewModel.logout()
                                             }
-                                        }
+                                        },
+                                        onOpenAdminPortal = { showAdminPortal = true }
                                     )
                                 }
                             }
@@ -357,7 +392,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        if (uiState.updateDialogState !is UpdateDialogState.Hidden) {
+                        if (!showIntro && uiState.updateDialogState !is UpdateDialogState.Hidden) {
                             AppUpdateDialog(
                                 state = uiState.updateDialogState,
                                 onStartDownload = { viewModel.startUpdateDownload() },
@@ -365,6 +400,27 @@ class MainActivity : ComponentActivity() {
                                 onRelaunchInstaller = { viewModel.relaunchApkInstaller() },
                                 onDismiss = { viewModel.dismissUpdateDialog() }
                             )
+                        }
+
+                        AnimatedVisibility(
+                            visible = showAdminPortal,
+                            enter = fadeIn(animationSpec = tween(240)),
+                            exit = fadeOut(animationSpec = tween(200))
+                        ) {
+                            AdminPortalScreen(
+                                onClose = { showAdminPortal = false }
+                            )
+                        }
+
+                        AnimatedVisibility(
+                            visible = showIntro,
+                            enter = fadeIn(animationSpec = tween(220)),
+                            exit = fadeOut(animationSpec = tween(420))
+                        ) {
+                            IntroVideoScreen(
+                                onFinished = { showIntro = false }
+                            )
+                        }
                         }
                     }
                 }

@@ -161,7 +161,26 @@ fun QuotaTransferTabContent(
                     }
                 }
 
-                if (transferState.availableTargets.isNotEmpty()) {
+                if (transferState.isLoadingTargets && transferState.availableTargets.isEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "جاري تحميل حسابات العائلة...",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else if (transferState.availableTargets.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = "اختر حساباً من العائلة:",
@@ -389,14 +408,11 @@ fun QuotaTransferTabContent(
                 )
 
                 if (snapshot.quotaTransfers.isEmpty()) {
-                    Text(
-                        text = "لا توجد تحويلات مسجلة لهذا الحساب حتى الآن.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp)
+                    GigatakEmptyStateCard(
+                        icon = Icons.Rounded.SwapHoriz,
+                        title = "لا توجد تحويلات بعد",
+                        message = "عند إرسال أو استلام جيجات من حسابات العائلة ستظهر العمليات هنا.",
+                        accentColor = MaterialTheme.colorScheme.primary
                     )
                 } else {
                     val items = remember(snapshot.quotaTransfers) {

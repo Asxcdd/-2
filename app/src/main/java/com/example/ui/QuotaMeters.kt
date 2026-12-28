@@ -50,9 +50,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.DataFormatter
 import com.example.data.QuotaGaugeStyle
 import com.example.data.QuotaStatusSnapshot
+import com.example.ui.theme.GigatakCrimson
+import com.example.ui.theme.GigatakRedTintLight
+import com.example.ui.theme.QuotaRemainingPillBgLight
+import com.example.ui.theme.QuotaRemainingPillTextLight
+import com.example.ui.theme.QuotaRingBlue
+import com.example.ui.theme.QuotaRingTrackLight
 import kotlin.math.roundToInt
 
 @Composable
@@ -64,7 +71,7 @@ fun QuotaHeroCard(
 ) {
     val animatedUsedFraction by animateFloatAsState(
         targetValue = snapshot.usageFraction.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
         label = "quota_hero_used_fraction"
     )
     val animatedRemainingFraction = if (snapshot.shouldBlockTraffic) {
@@ -78,6 +85,8 @@ fun QuotaHeroCard(
     } else {
         DataFormatter.formatBytes(snapshot.totalEffectiveRemainingBytes)
     }
+    val usedDisplay = DataFormatter.formatBytes(snapshot.usedBytes)
+    val totalDisplay = DataFormatter.formatMb(snapshot.quotaLimitMb)
     val usedPercent = (snapshot.usageFraction * 100f).roundToInt().coerceIn(0, 100)
     val remainingPercent = if (snapshot.shouldBlockTraffic) {
         0
@@ -85,127 +94,132 @@ fun QuotaHeroCard(
         (100 - usedPercent).coerceIn(0, 100)
     }
 
-    Card(
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    val ringColor = when {
+        snapshot.shouldBlockTraffic -> GigatakCrimson
+        snapshot.usageFraction >= 0.90f -> MaterialTheme.colorScheme.tertiary
+        else -> QuotaRingBlue
+    }
+    val pillBg = if (snapshot.shouldBlockTraffic) GigatakRedTintLight else QuotaRemainingPillBgLight
+    val pillText = if (snapshot.shouldBlockTraffic) GigatakCrimson else QuotaRemainingPillTextLight
+
+    // Switchable Quota View: Minimal Circular Ring (matching Mockup 1) OR Remaining Bar
+    AnimatedContent(
+        targetState = gaugeStyle,
+        transitionSpec = {
+            fadeIn(tween(200)) togetherWith fadeOut(tween(150))
+        },
+        label = "quota_display_style_switch",
         modifier = modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
-            // Calm Status Bar Pill
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = statusColor.copy(alpha = 0.11f),
-                border = BorderStroke(1.dp, statusColor.copy(alpha = 0.28f))
+    ) { activeStyle ->
+        when (activeStyle) {
+            QuotaGaugeStyle.DEFAULT -> Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                DefaultQuotaMeter(
+                    usedFraction = animatedUsedFraction,
+                    usedLabel = usedDisplay,
+                    totalLabel = totalDisplay,
+                    ringColor = ringColor
+                )
+
+                // Signature soft remaining pill directly below the ring
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = pillBg
                 ) {
-                    Icon(
-                        imageVector = when {
-                            snapshot.shouldBlockTraffic -> Icons.Rounded.Lock
-                            snapshot.isBypassedByNetworkMode -> Icons.Rounded.Speed
-                            snapshot.isTrackedNetworkConnected -> Icons.Rounded.Speed
-                            else -> Icons.Rounded.WifiOff
-                        },
-                        contentDescription = null,
-                        tint = statusColor,
-                        modifier = Modifier.size(16.dp)
-                    )
                     Text(
-                        text = when {
-                            snapshot.blockReason == com.example.data.BlockReason.SELF_PAUSED ->
-                                "حالة الاتصال: متوقف مؤقتاً (إيقاف النت)"
-                            snapshot.blockReason == com.example.data.BlockReason.ACCOUNT_DISABLED ->
-                                "حالة الاتصال: الحساب موقوف من الإدارة"
-                            snapshot.shouldBlockTraffic ->
-                                "حالة الاتصال: متوقف (انتهت الباقة)"
-                            snapshot.isBypassedByNetworkMode ->
-                                "تجاوز مؤقت • وضع ${snapshot.networkMode.labelAr}"
-                            snapshot.speedLimitKbps > 0L ->
-                                "متصل • السرعة محددة (${snapshot.speedLimitKbps} ك.بت/ث)"
-                            snapshot.activeGiftRemainingBytes > 0L && snapshot.remainingBytes <= 0L ->
-                                "متصل برصيد الهدايا (${DataFormatter.formatMbDouble(snapshot.activeGiftRemainingMb)})"
-                            else ->
-                                "حالة الاتصال: متصل (الإنترنت يعمل)"
+                        text = if (snapshot.shouldBlockTraffic) {
+                            when (snapshot.blockReason) {
+                                com.example.data.BlockReason.SELF_PAUSED -> "الإنترنت متوقف مؤقتاً"
+                                com.example.data.BlockReason.ACCOUNT_DISABLED -> "الحساب موقوف من الإدارة"
+                                else -> "متبقي 0 ميجابايت (0%)"
+                            }
+                        } else {
+                            "متبقي $remainingDisplay ($remainingPercent%)"
                         },
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = pillText,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
+                    )
+                }
+
+                // Subtle compact status hint only when special state is active
+                if (snapshot.activeGiftRemainingBytes > 0L && snapshot.remainingBytes <= 0L) {
+                    Text(
+                        text = "يعمل برصيد الهدايا النشط: ${DataFormatter.formatMbDouble(snapshot.activeGiftRemainingMb)}",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = statusColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                } else if (snapshot.speedLimitKbps > 0L) {
+                    Text(
+                        text = "السرعة محددة حالياً (${snapshot.speedLimitKbps} ك.بت/ث)",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.tertiary,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
 
-            // Switchable Quota View: Default Circular Meter OR Remaining Quota Bar
-            AnimatedContent(
-                targetState = gaugeStyle,
-                transitionSpec = {
-                    fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                },
-                label = "quota_display_style_switch"
-            ) { activeStyle ->
-                when (activeStyle) {
-                    QuotaGaugeStyle.DEFAULT -> DefaultQuotaMeter(
-                        usedFraction = animatedUsedFraction,
-                        remainingLabel = remainingDisplay,
-                        usagePercent = usedPercent,
-                        statusColor = statusColor
-                    )
-
-                    QuotaGaugeStyle.REMAINING_BAR -> RemainingBarQuotaMeter(
+            QuotaGaugeStyle.REMAINING_BAR -> Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    RemainingBarQuotaMeter(
                         remainingFraction = animatedRemainingFraction,
                         remainingLabel = remainingDisplay,
                         remainingMb = if (snapshot.shouldBlockTraffic) 0L else snapshot.remainingMb,
                         quotaLimitMb = snapshot.quotaLimitMb,
-                        usedLabel = DataFormatter.formatBytes(snapshot.usedBytes),
+                        usedLabel = usedDisplay,
                         remainingPercent = remainingPercent,
                         usedPercent = usedPercent,
                         statusColor = statusColor
                     )
+
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        HeroTelemetryTile(
+                            label = "الاستهلاك الحالي",
+                            value = usedDisplay,
+                            accentColor = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        HeroTelemetryTile(
+                            label = "الحد الأقصى",
+                            value = totalDisplay,
+                            accentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                        HeroTelemetryTile(
+                            label = "المتبقي",
+                            value = remainingDisplay,
+                            accentColor = statusColor,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
-            }
-
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-            )
-
-            // 3-Column Tabular Telemetry Strip
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                HeroTelemetryTile(
-                    label = "الاستهلاك الحالي",
-                    value = DataFormatter.formatBytes(snapshot.usedBytes),
-                    accentColor = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
-                HeroTelemetryTile(
-                    label = "الحد الأقصى",
-                    value = DataFormatter.formatMb(snapshot.quotaLimitMb),
-                    accentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-                HeroTelemetryTile(
-                    label = "المتبقي",
-                    value = remainingDisplay,
-                    accentColor = statusColor,
-                    modifier = Modifier.weight(1f)
-                )
             }
         }
     }
@@ -214,39 +228,38 @@ fun QuotaHeroCard(
 @Composable
 private fun DefaultQuotaMeter(
     usedFraction: Float,
-    remainingLabel: String,
-    usagePercent: Int,
-    statusColor: Color
+    usedLabel: String,
+    totalLabel: String,
+    ringColor: Color
 ) {
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val trackColor = QuotaRingTrackLight
 
     Box(
-        modifier = Modifier.size(204.dp),
+        modifier = Modifier.size(284.dp),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val strokeWidth = 14.dp.toPx()
+            val strokeWidth = 19.dp.toPx()
             val inset = strokeWidth / 2f + 6.dp.toPx()
             val diameter = size.minDimension - inset * 2f
             val topLeft = Offset(inset, inset)
             val arcSize = Size(diameter, diameter)
-            val startDeg = 140f
-            val totalSweep = 260f
-            val activeSweep = (totalSweep * usedFraction).coerceIn(0f, totalSweep)
+            val startDeg = -90f
+            val activeSweep = (360f * usedFraction).coerceIn(0f, 360f)
 
             drawArc(
                 color = trackColor,
-                startAngle = startDeg,
-                sweepAngle = totalSweep,
+                startAngle = 0f,
+                sweepAngle = 360f,
                 useCenter = false,
                 topLeft = topLeft,
                 size = arcSize,
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
-            if (activeSweep > 0.5f) {
+            if (activeSweep > 1f) {
                 drawArc(
-                    color = statusColor,
+                    color = ringColor,
                     startAngle = startDeg,
                     sweepAngle = activeSweep,
                     useCenter = false,
@@ -259,34 +272,32 @@ private fun DefaultQuotaMeter(
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 20.dp)
+            modifier = Modifier.padding(horizontal = 32.dp)
         ) {
             Text(
-                text = "الباقة المتبقية",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = remainingLabel,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
+                text = "المستهلك",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Normal
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                Text(
-                    text = "المستهلك $usagePercent%",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
+            Text(
+                text = usedLabel,
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.ExtraBold
+                ),
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+                maxLines = 2
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "من إجمالي $totalLabel",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }

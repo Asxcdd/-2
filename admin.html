@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/assets/gigatak_logo_transparent.png" />
   <title>جيجاتك • لوحة إدارة العائلة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,38 +28,53 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    .gigatak-logo-box {
+      background-color: #CD2022;
+    }
+    .gigatak-accent-strip {
+      background: linear-gradient(90deg, #CD2022 0%, #E03131 100%);
+    }
   </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-[#070B14] dark:text-slate-100 transition-colors duration-200 antialiased">
+<body class="min-h-screen bg-[#F6F7F9] text-[#141A28] dark:bg-[#0E0D0D] dark:text-slate-100 transition-colors duration-200 antialiased">
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 left-4 right-4 sm:right-auto sm:left-4 sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Lock Screen -->
   <section id="lock-screen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl p-7 sm:p-8">
-      <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-16 h-16 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center mb-4">
-          <svg class="w-8 h-8 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#171515] border border-[#E5E8EE] dark:border-neutral-800 shadow-2xl overflow-hidden">
+      <div class="bg-[#CD2022] px-6 pt-8 pb-7 flex flex-col items-center text-center">
+        <div class="w-28 h-24 flex items-center justify-center mb-2">
+          <img src="/assets/gigatak_logo_transparent.png" alt="شعار جيجاتك" class="w-full h-full object-contain" />
         </div>
-        <span class="text-xs font-bold tracking-wide px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 mb-2">لوحة التحكم المحمية</span>
-        <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">جيجاتك — إدارة الباقات</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">أدخل رمز الإدارة السري (PIN) للوصول إلى حسابات العائلة</p>
+        <h1 class="text-2xl font-extrabold text-white">جيجاتك — إدارة الباقات</h1>
+        <p id="lock-subtitle" class="text-xs text-white/85 mt-1">سجّل الدخول بحساب الإدارة في Firebase Auth للوصول الدائم والآمن</p>
       </div>
+      <div class="p-6 sm:p-7">
 
       <form id="lock-form" class="space-y-4">
         <div>
-          <label for="admin-pin-input" class="block text-sm font-bold mb-2 text-slate-700 dark:text-slate-200">رمز الإدارة (PIN)</label>
+          <label for="admin-email-input" class="block text-sm font-bold mb-2 text-slate-700 dark:text-slate-200">بريد الإدارة (Email)</label>
+          <input
+            id="admin-email-input"
+            type="email"
+            autocomplete="username"
+            placeholder="admin@example.com"
+            class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-[#D8DDE6] dark:border-neutral-700 px-4 py-3.5 text-base focus:outline-none focus:ring-2 focus:ring-[#CD2022]"
+            dir="ltr"
+            required
+          />
+        </div>
+        <div>
+          <label for="admin-pin-input" class="block text-sm font-bold mb-2 text-slate-700 dark:text-slate-200">كلمة مرور الإدارة (Password)</label>
           <div class="relative">
             <input
               id="admin-pin-input"
               type="password"
-              inputmode="numeric"
               autocomplete="current-password"
-              placeholder="أدخل رمز الإدارة"
-              class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-4 py-3.5 pl-12 text-base focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              placeholder="كلمة المرور (6 أحرف على الأقل)"
+              class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-[#D8DDE6] dark:border-neutral-700 px-4 py-3.5 pl-12 text-base focus:outline-none focus:ring-2 focus:ring-[#CD2022]"
               required
             />
             <button
@@ -79,34 +95,34 @@
 
         <button
           type="submit"
-          class="w-full rounded-xl bg-cyan-500 hover:bg-cyan-600 active:scale-[0.99] text-slate-950 font-extrabold py-3.5 text-base shadow-lg shadow-cyan-500/20 transition"
+          class="w-full rounded-xl bg-[#CD2022] hover:bg-[#B11B1D] active:scale-[0.99] text-white font-extrabold py-3.5 text-base shadow-lg shadow-red-600/20 transition"
         >
           فتح لوحة الإدارة
         </button>
+        <button type="button" id="toggle-auth-mode-btn" class="w-full text-center text-xs font-bold text-[#CD2022] hover:underline pt-1">إنشاء حساب أدمن لأول مرة</button>
       </form>
+      </div>
     </div>
   </section>
 
   <!-- Main Dashboard -->
   <div id="dashboard-screen" class="hidden min-h-screen flex flex-col">
     <!-- Top Navbar -->
-    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-[#0B1120]/85 border-b border-slate-200 dark:border-slate-800">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <header class="sticky top-0 z-30 bg-[#CD2022] dark:bg-[#141212]/95 border-b border-[#B11B1D] dark:border-neutral-800 text-white shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-md shadow-cyan-500/20">
-            <svg class="w-6 h-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
+          <div class="w-12 h-10 flex items-center justify-center shrink-0">
+            <img src="/assets/gigatak_logo_transparent.png" alt="شعار جيجاتك" class="w-full h-full object-contain" />
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-xl font-extrabold text-slate-900 dark:text-white">جيجاتك</h1>
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <h1 class="text-xl font-extrabold text-white">جيجاتك</h1>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-white">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 مباشر كل ٥ ثوانٍ
               </span>
             </div>
-            <p id="last-refresh-label" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">جاري الاتصال بقاعدة البيانات...</p>
+            <p id="last-refresh-label" class="text-xs text-white/85 mt-0.5">لوحة إدارة العائلة • جاري الاتصال...</p>
           </div>
         </div>
 
@@ -114,7 +130,7 @@
           <button
             id="open-app-config-modal-btn"
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/25 font-extrabold px-3.5 py-2.5 text-sm transition"
+            class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-slate-50 text-[#141A28] dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:text-amber-400 dark:border dark:border-amber-500/25 font-extrabold px-3.5 py-2.5 text-sm shadow-sm transition"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -125,7 +141,7 @@
           <button
             id="open-add-modal-btn"
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold px-4 py-2.5 text-sm shadow-md shadow-cyan-500/20 transition"
+            class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-slate-50 text-[#CD2022] dark:bg-[#CD2022] dark:hover:bg-[#B11B1D] dark:text-white font-extrabold px-4 py-2.5 text-sm shadow-sm transition"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -137,7 +153,7 @@
             id="manual-refresh-btn"
             type="button"
             title="تحديث الآن"
-            class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#162033] dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition"
+            class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 dark:bg-[#211E1E] dark:hover:bg-neutral-700 border border-white/25 dark:border-neutral-700 text-white dark:text-slate-200 transition"
           >
             <svg id="refresh-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -148,7 +164,7 @@
             id="theme-toggle-btn"
             type="button"
             title="تبديل المظهر الداكن / الفاتح"
-            class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#162033] dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition"
+            class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 dark:bg-[#211E1E] dark:hover:bg-neutral-700 border border-white/25 dark:border-neutral-700 text-white dark:text-slate-200 transition"
           >
             <svg id="theme-sun-icon" class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -162,7 +178,7 @@
             id="lock-dashboard-btn"
             type="button"
             title="قفل لوحة الإدارة"
-            class="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 px-3 py-2.5 text-sm font-bold transition"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-400 dark:border-rose-500/20 px-3 py-2.5 text-sm font-bold transition"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -176,48 +192,91 @@
     <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
       <!-- Top Section Tabs: Users | Gifts -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#171515] border border-[#E5E8EE] dark:border-neutral-800 shadow-sm">
           <button
             id="admin-tab-users-btn"
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold px-4 py-2 text-sm transition"
+            class="inline-flex items-center gap-2 rounded-xl bg-[#CD2022] text-white font-extrabold px-4 py-2 text-sm transition"
           >
             <span>المستخدمون</span>
-            <span id="tab-users-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-950/15 tabular-nums">0</span>
+            <span id="tab-users-count" class="text-xs px-2 py-0.5 rounded-full bg-white/20 text-white tabular-nums">0</span>
           </button>
           <button
             id="admin-tab-gifts-btn"
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold px-4 py-2 text-sm transition"
+            class="inline-flex items-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-neutral-800 font-extrabold px-4 py-2 text-sm transition"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
             </svg>
             <span>الهدايا</span>
-            <span id="tab-gifts-count" class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 tabular-nums">0</span>
+            <span id="tab-gifts-count" class="text-xs px-2 py-0.5 rounded-full bg-[#FCECEC] text-[#CD2022] dark:bg-red-500/15 dark:text-red-400 tabular-nums">0</span>
           </button>
         </div>
       </div>
 
       <!-- Users Tab Panel -->
       <div id="users-tab-panel" class="space-y-6">
-        <!-- KPI Summary Cards -->
+        <!-- KPI Summary Cards (Top colored strip matching mockup) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي المستخدمين</p>
-            <p id="stat-total-users" class="text-2xl font-extrabold mt-1 tabular-nums">0</p>
+          <div class="rounded-2xl bg-white dark:bg-[#171515] border border-[#E5E8EE] dark:border-neutral-800 overflow-hidden shadow-sm">
+            <div class="h-1 w-full bg-[#1E293B]"></div>
+            <div class="p-4 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي المستخدمين</p>
+                <p id="stat-total-users" class="text-2xl font-extrabold text-[#141A28] dark:text-white mt-1 tabular-nums">0</p>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+            </div>
           </div>
-          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">نشط (النت يعمل)</p>
-            <p id="stat-active-users" class="text-2xl font-extrabold text-emerald-500 mt-1 tabular-nums">0</p>
+
+          <div class="rounded-2xl bg-white dark:bg-[#171515] border border-[#E5E8EE] dark:border-neutral-800 overflow-hidden shadow-sm">
+            <div class="h-1 w-full bg-[#10B981]"></div>
+            <div class="p-4 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">نشط (النت يعمل)</p>
+                <p id="stat-active-users" class="text-2xl font-extrabold text-[#10B981] mt-1 tabular-nums">0</p>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-[#E8FBF3] dark:bg-emerald-500/15 text-[#10B981] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                </svg>
+              </div>
+            </div>
           </div>
-          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">متوقف / منتهي</p>
-            <p id="stat-blocked-users" class="text-2xl font-extrabold text-rose-500 mt-1 tabular-nums">0</p>
+
+          <div class="rounded-2xl bg-white dark:bg-[#171515] border border-[#E5E8EE] dark:border-neutral-800 overflow-hidden shadow-sm">
+            <div class="h-1 w-full bg-[#CD2022]"></div>
+            <div class="p-4 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">متوقف / منتهي</p>
+                <p id="stat-blocked-users" class="text-2xl font-extrabold text-[#CD2022] mt-1 tabular-nums">0</p>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-[#FCECEC] dark:bg-red-500/15 text-[#CD2022] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
           </div>
-          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي الاستهلاك</p>
-            <p id="stat-total-used" class="text-2xl font-extrabold text-cyan-500 mt-1 tabular-nums">0 MB</p>
+
+          <div class="rounded-2xl bg-white dark:bg-[#171515] border border-[#E5E8EE] dark:border-neutral-800 overflow-hidden shadow-sm">
+            <div class="h-1 w-full bg-[#2760EA]"></div>
+            <div class="p-4 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي الاستهلاك</p>
+                <p id="stat-total-used" class="text-2xl font-extrabold text-[#2760EA] mt-1 tabular-nums">0 MB</p>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-[#EBF1FD] dark:bg-blue-500/15 text-[#2760EA] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -228,7 +287,7 @@
               id="search-input"
               type="text"
               placeholder="ابحث باسم المستخدم..."
-              class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
             />
             <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -241,17 +300,17 @@
 
         <!-- Users Grid -->
         <div id="users-loading" class="py-16 text-center text-slate-500 dark:text-slate-400">
-          <div class="w-10 h-10 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mx-auto mb-3"></div>
+          <div class="w-10 h-10 border-4 border-red-500/30 border-t-red-500 rounded-full animate-spin mx-auto mb-3"></div>
           <p class="text-sm font-semibold">جاري تحميل حسابات العائلة...</p>
         </div>
 
-        <div id="users-empty" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
+        <div id="users-empty" class="hidden rounded-3xl bg-white dark:bg-[#171515] border border-dashed border-slate-300 dark:border-neutral-700 p-12 text-center">
           <p class="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">لا يوجد مستخدمون حالياً</p>
           <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">ابدأ بإضافة أول مستخدم لمتابعة استهلاك الواي فاي والكمبيوتر.</p>
           <button
             id="empty-add-user-btn"
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold px-5 py-2.5 text-sm"
+            class="inline-flex items-center gap-2 rounded-xl bg-[#CD2022] hover:bg-[#B11B1D] text-white font-extrabold px-5 py-2.5 text-sm"
           >
             إضافة مستخدم جديد
           </button>
@@ -264,26 +323,26 @@
       <div id="gifts-tab-panel" class="hidden space-y-6">
         <!-- Gifts KPIs -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 p-4 shadow-sm">
             <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إجمالي الهدايا</p>
             <p id="gifts-stat-total" class="text-2xl font-extrabold mt-1 tabular-nums">0</p>
           </div>
-          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 p-4 shadow-sm">
             <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">متاحة للاستلام</p>
-            <p id="gifts-stat-claimable" class="text-2xl font-extrabold text-cyan-500 mt-1 tabular-nums">0</p>
+            <p id="gifts-stat-claimable" class="text-2xl font-extrabold text-red-500 mt-1 tabular-nums">0</p>
           </div>
-          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 p-4 shadow-sm">
             <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">نشطة لدى مستلمين</p>
             <p id="gifts-stat-active" class="text-2xl font-extrabold text-emerald-500 mt-1 tabular-nums">0</p>
           </div>
-          <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 p-4 shadow-sm">
             <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">منتهية / مستهلكة</p>
             <p id="gifts-stat-expired" class="text-2xl font-extrabold text-rose-500 mt-1 tabular-nums">0</p>
           </div>
         </div>
 
         <!-- Send New Timed Gift Form -->
-        <section class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <section class="rounded-3xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 p-5 sm:p-6 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">إرسال هدية موقوتة جديدة</h2>
@@ -297,7 +356,7 @@
                 <label for="gift-target-type" class="block text-xs font-bold mb-1.5">المستلمون</label>
                 <select
                   id="gift-target-type"
-                  class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
                 >
                   <option value="all">جميع المستخدمين</option>
                   <option value="user">مستخدم محدد</option>
@@ -308,7 +367,7 @@
                 <label for="gift-target-user" class="block text-xs font-bold mb-1.5">اختر المستخدم</label>
                 <select
                   id="gift-target-user"
-                  class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
                 ></select>
               </div>
             </div>
@@ -320,7 +379,7 @@
                   id="gift-title"
                   type="text"
                   placeholder="مثال: هدية نهاية الأسبوع"
-                  class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
                   required
                 />
               </div>
@@ -331,14 +390,14 @@
                   id="gift-occasion"
                   type="text"
                   placeholder="مثال: مبروك التفوق! استمتع بجيجات إضافية"
-                  class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
                   required
                 />
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-              <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2">
+              <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/70 p-3.5 space-y-2">
                 <label for="gift-quota-mb" class="block text-xs font-bold">رصيد الهدية (MB)</label>
                 <input
                   id="gift-quota-mb"
@@ -347,18 +406,18 @@
                   step="1"
                   value="500"
                   dir="ltr"
-                  class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
                   required
                 />
                 <div class="flex flex-wrap gap-1.5">
-                  <button type="button" data-gift-quota="250" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">250 MB</button>
-                  <button type="button" data-gift-quota="500" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">500 MB</button>
-                  <button type="button" data-gift-quota="1024" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">1 GB</button>
-                  <button type="button" data-gift-quota="2048" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">2 GB</button>
+                  <button type="button" data-gift-quota="250" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">250 MB</button>
+                  <button type="button" data-gift-quota="500" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">500 MB</button>
+                  <button type="button" data-gift-quota="1024" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">1 GB</button>
+                  <button type="button" data-gift-quota="2048" class="preset-gift-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">2 GB</button>
                 </div>
               </div>
 
-              <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2">
+              <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/70 p-3.5 space-y-2">
                 <label for="gift-claim-minutes" class="block text-xs font-bold">مهلة الاستلام (بالدقائق)</label>
                 <input
                   id="gift-claim-minutes"
@@ -367,18 +426,18 @@
                   step="1"
                   value="60"
                   dir="ltr"
-                  class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
                   required
                 />
                 <div class="flex flex-wrap gap-1.5">
-                  <button type="button" data-claim-mins="15" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">15 د</button>
-                  <button type="button" data-claim-mins="30" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">30 د</button>
-                  <button type="button" data-claim-mins="60" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">60 د</button>
-                  <button type="button" data-claim-mins="180" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">3 س</button>
+                  <button type="button" data-claim-mins="15" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">15 د</button>
+                  <button type="button" data-claim-mins="30" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">30 د</button>
+                  <button type="button" data-claim-mins="60" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">60 د</button>
+                  <button type="button" data-claim-mins="180" class="preset-claim-mins-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">3 س</button>
                 </div>
               </div>
 
-              <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2">
+              <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/70 p-3.5 space-y-2">
                 <label for="gift-usage-hours" class="block text-xs font-bold">صلاحية الاستخدام بعد الاستلام (ساعات)</label>
                 <input
                   id="gift-usage-hours"
@@ -387,14 +446,14 @@
                   step="0.5"
                   value="24"
                   dir="ltr"
-                  class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
                   required
                 />
                 <div class="flex flex-wrap gap-1.5">
-                  <button type="button" data-usage-hours="6" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">6 س</button>
-                  <button type="button" data-usage-hours="12" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">12 س</button>
-                  <button type="button" data-usage-hours="24" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">24 س</button>
-                  <button type="button" data-usage-hours="48" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">48 س</button>
+                  <button type="button" data-usage-hours="6" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">6 س</button>
+                  <button type="button" data-usage-hours="12" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">12 س</button>
+                  <button type="button" data-usage-hours="24" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">24 س</button>
+                  <button type="button" data-usage-hours="48" class="preset-usage-hours-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">48 س</button>
                 </div>
               </div>
             </div>
@@ -405,7 +464,7 @@
               <button
                 id="gift-submit-btn"
                 type="submit"
-                class="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold px-5 py-3 text-sm shadow-md shadow-cyan-500/20 transition"
+                class="inline-flex items-center gap-2 rounded-xl bg-[#CD2022] hover:bg-[#B11B1D] text-white font-extrabold px-5 py-3 text-sm shadow-md shadow-red-500/20 transition"
               >
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
@@ -417,7 +476,7 @@
         </section>
 
         <!-- Sent Gifts List -->
-        <div id="gifts-empty" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+        <div id="gifts-empty" class="hidden rounded-3xl bg-white dark:bg-[#171515] border border-dashed border-slate-300 dark:border-neutral-700 p-10 text-center">
           <p class="text-base font-bold text-slate-700 dark:text-slate-200 mb-1">لا توجد هدايا مرسلة حتى الآن</p>
           <p class="text-xs text-slate-500 dark:text-slate-400">أرسل أول هدية من النموذج أعلاه وستظهر هنا مع عداد زمني مباشر وحالة الاستلام لكل مستخدم.</p>
         </div>
@@ -429,7 +488,7 @@
 
   <!-- Add User Modal -->
   <div id="add-user-modal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 my-auto">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 shadow-2xl p-6 my-auto">
       <div class="flex items-center justify-between mb-5">
         <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">إضافة مستخدم جديد</h2>
         <button id="close-add-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
@@ -447,7 +506,7 @@
             type="text"
             dir="ltr"
             placeholder="أدخل اسم المستخدم بالإنجليزية"
-            class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
             required
           />
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">مسموح فقط بالأحرف الإنجليزية والأرقام و (_) و (-) من ٢ إلى ٣٢ حرفاً.</p>
@@ -460,7 +519,7 @@
             type="text"
             dir="ltr"
             placeholder="أدخل كلمة المرور"
-            class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
             required
           />
         </div>
@@ -475,7 +534,7 @@
               min="0.01"
               value="5"
               dir="ltr"
-              class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
               required
             />
           </div>
@@ -489,17 +548,17 @@
               value="0"
               dir="ltr"
               placeholder="0 = غير محدود"
-              class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
         </div>
-        <p id="new-quota-preview" class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 -mt-2 tabular-nums">سيتم حفظها كـ 5120 ميجابايت</p>
+        <p id="new-quota-preview" class="text-xs font-semibold text-red-700 dark:text-red-400 -mt-2 tabular-nums">سيتم حفظها كـ 5120 ميجابايت</p>
 
         <div>
           <label for="new-network-mode" class="block text-sm font-bold mb-1.5">وضع الشبكة للباقة (network_mode)</label>
           <select
             id="new-network-mode"
-            class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             <option value="all">الكل (واي فاي وداتا)</option>
             <option value="wifi_only">واي فاي فقط</option>
@@ -515,7 +574,7 @@
             inputmode="numeric"
             dir="ltr"
             placeholder="أدخل رمزاً رقمياً (اتركه فارغاً بدون قفل)"
-            class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
           />
         </div>
 
@@ -525,14 +584,14 @@
           <button
             id="add-user-submit-btn"
             type="submit"
-            class="flex-1 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold py-3 text-sm transition"
+            class="flex-1 rounded-xl bg-[#CD2022] hover:bg-[#B11B1D] text-white font-extrabold py-3 text-sm transition"
           >
             حفظ وإضافة المستخدم
           </button>
           <button
             id="cancel-add-modal-btn"
             type="button"
-            class="rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold px-4 py-3 text-sm transition"
+            class="rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-neutral-700 font-bold px-4 py-3 text-sm transition"
           >
             إلغاء
           </button>
@@ -543,10 +602,10 @@
 
   <!-- Edit Quota, Password, Speed Limit, Admin PIN & Blocked Apps Modal -->
   <div id="edit-user-modal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 my-auto max-h-[92vh] overflow-y-auto">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 shadow-2xl p-6 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-5">
         <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">
-          إعدادات وسياسات <span id="edit-modal-username" class="text-cyan-500"></span>
+          إعدادات وسياسات <span id="edit-modal-username" class="text-red-500"></span>
         </h2>
         <button id="close-edit-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -564,17 +623,17 @@
             min="0"
             step="1"
             dir="ltr"
-            class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
             required
           />
           <div class="flex flex-wrap gap-2 mt-2">
-            <button type="button" data-gb-preset="1" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">1 جيجا</button>
-            <button type="button" data-gb-preset="2" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">2 جيجا</button>
-            <button type="button" data-gb-preset="5" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">5 جيجا</button>
-            <button type="button" data-gb-preset="10" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">10 جيجا</button>
-            <button type="button" data-gb-preset="20" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">20 جيجا</button>
+            <button type="button" data-gb-preset="1" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-red-500/20">1 جيجا</button>
+            <button type="button" data-gb-preset="2" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-red-500/20">2 جيجا</button>
+            <button type="button" data-gb-preset="5" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-red-500/20">5 جيجا</button>
+            <button type="button" data-gb-preset="10" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-red-500/20">10 جيجا</button>
+            <button type="button" data-gb-preset="20" class="preset-gb-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-red-500/20">20 جيجا</button>
           </div>
-          <p id="edit-quota-gb-hint" class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 mt-1.5 tabular-nums"></p>
+          <p id="edit-quota-gb-hint" class="text-xs font-semibold text-red-700 dark:text-red-400 mt-1.5 tabular-nums"></p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -584,7 +643,7 @@
               id="edit-password"
               type="text"
               dir="ltr"
-              class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
               required
             />
           </div>
@@ -597,13 +656,13 @@
               inputmode="numeric"
               dir="ltr"
               placeholder="اتركه فارغاً للتعطيل"
-              class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
         </div>
 
         <!-- Speed Limiter -->
-        <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2.5">
+        <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/70 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <label for="edit-speed-limit" class="text-sm font-bold">تحديد السرعة (speed_limit_kbps)</label>
             <span id="edit-speed-hint" class="text-xs font-bold text-amber-500 tabular-nums">غير محدودة</span>
@@ -615,7 +674,7 @@
             step="64"
             dir="ltr"
             placeholder="0 = سرعة غير محدودة"
-            class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-amber-500"
+            class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3.5 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
           <div class="flex flex-wrap gap-1.5">
             <button type="button" data-speed-preset="0" class="preset-speed-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25">مفتوحة (0)</button>
@@ -627,11 +686,11 @@
         </div>
 
         <!-- Network-Aware Quota Mode -->
-        <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2">
+        <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/70 p-3.5 space-y-2">
           <label for="edit-network-mode" class="block text-sm font-bold">وضع الشبكة للباقة (network_mode)</label>
           <select
             id="edit-network-mode"
-            class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             <option value="all">الكل (واي فاي وداتا)</option>
             <option value="wifi_only">واي فاي فقط</option>
@@ -641,7 +700,7 @@
         </div>
 
         <!-- Self Pause Toggle (self_paused) -->
-        <label class="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 cursor-pointer">
+        <label class="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/70 p-3.5 cursor-pointer">
           <div>
             <span class="block text-sm font-bold text-slate-800 dark:text-slate-100">إيقاف الإنترنت مؤقتاً (self_paused)</span>
             <span class="block text-[11px] text-slate-500 dark:text-slate-400">يقطع الإنترنت محلياً عن الجهاز مع بقاء الحساب نشطاً</span>
@@ -650,7 +709,7 @@
         </label>
 
         <!-- Blocked Packages -->
-        <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2.5">
+        <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/70 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <label for="edit-blocked-packages" class="text-sm font-bold">التطبيقات المحظورة (blocked_packages)</label>
             <span id="edit-blocked-count" class="text-xs font-bold text-rose-500">0 تطبيق</span>
@@ -658,21 +717,21 @@
 
           <div id="edit-popular-apps" class="flex flex-wrap gap-1.5"></div>
 
-          <div id="edit-top-apps-picker" class="hidden space-y-1.5 pt-1 border-t border-slate-200 dark:border-slate-700/60">
+          <div id="edit-top-apps-picker" class="hidden space-y-1.5 pt-1 border-t border-slate-200 dark:border-neutral-700/60">
             <p class="text-xs font-bold text-slate-500 dark:text-slate-400">من أكثر التطبيقات استهلاكاً لهذا المستخدم:</p>
             <div id="edit-top-apps-chips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <div id="edit-installed-apps-picker" class="hidden space-y-2 pt-2 border-t border-slate-200 dark:border-slate-700/60">
+          <div id="edit-installed-apps-picker" class="hidden space-y-2 pt-2 border-t border-slate-200 dark:border-neutral-700/60">
             <div class="flex items-center justify-between gap-2">
               <p class="text-xs font-bold text-slate-500 dark:text-slate-400">التطبيقات المثبتة على الجهاز:</p>
-              <span id="edit-installed-apps-count" class="text-[11px] font-bold text-cyan-500"></span>
+              <span id="edit-installed-apps-count" class="text-[11px] font-bold text-red-500"></span>
             </div>
             <input
               id="edit-installed-apps-search"
               type="search"
               placeholder="ابحث باسم التطبيق المثبت أو الحزمة..."
-              class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
             />
             <div id="edit-installed-apps-chips" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
           </div>
@@ -682,7 +741,7 @@
             rows="3"
             dir="ltr"
             placeholder="com.google.android.youtube&#10;com.zhiliaoapp.musically"
-            class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-mono text-left focus:outline-none focus:ring-2 focus:ring-rose-500"
+            class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-xs font-mono text-left focus:outline-none focus:ring-2 focus:ring-rose-500"
           ></textarea>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">أدخل أسماء الحزم أو نطاقات المواقع (كل عنصر في سطر). عند حظر أي تطبيق تُحظر جميع مواقعه المرتبطة على المتصفحات تلقائياً.</p>
         </div>
@@ -693,14 +752,14 @@
           <button
             id="edit-user-submit-btn"
             type="submit"
-            class="flex-1 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold py-3 text-sm transition"
+            class="flex-1 rounded-xl bg-[#CD2022] hover:bg-[#B11B1D] text-white font-extrabold py-3 text-sm transition"
           >
             حفظ التعديلات
           </button>
           <button
             id="cancel-edit-modal-btn"
             type="button"
-            class="rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold px-4 py-3 text-sm transition"
+            class="rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-neutral-700 font-bold px-4 py-3 text-sm transition"
           >
             إلغاء
           </button>
@@ -708,18 +767,18 @@
       </form>
 
       <!-- Per-App Quotas Management (app_quotas) -->
-      <div class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="mt-5 pt-5 border-t border-slate-200 dark:border-neutral-800 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">حصص التطبيقات (app_quotas)</h3>
-          <span id="app-quotas-count-hint" class="text-xs font-bold text-cyan-600 dark:text-cyan-400 tabular-nums">0 تطبيق</span>
+          <span id="app-quotas-count-hint" class="text-xs font-bold text-red-700 dark:text-red-400 tabular-nums">0 تطبيق</span>
         </div>
 
-        <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2.5">
+        <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/70 p-3.5 space-y-2.5">
           <div>
             <label for="app-quota-picker" class="block text-xs font-bold mb-1">اختر تطبيقاً (مثبت / مستهلك / شائع)</label>
             <select
               id="app-quota-picker"
-              class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
             ></select>
           </div>
 
@@ -731,7 +790,7 @@
                 type="text"
                 dir="ltr"
                 placeholder="com.google.android.youtube"
-                class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-mono text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-xs font-mono text-left focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -740,7 +799,7 @@
                 id="app-quota-name-input"
                 type="text"
                 placeholder="YouTube"
-                class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
           </div>
@@ -755,23 +814,23 @@
                 step="1"
                 value="250"
                 dir="ltr"
-                class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-xs text-left focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <button
               id="app-quota-save-btn"
               type="button"
-              class="rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold px-4 py-2 text-xs transition"
+              class="rounded-xl bg-[#CD2022] hover:bg-[#B11B1D] text-white font-extrabold px-4 py-2 text-xs transition"
             >
               حفظ الحصة
             </button>
           </div>
 
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-app-quota-preset="100" class="preset-app-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">100 MB</button>
-            <button type="button" data-app-quota-preset="250" class="preset-app-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">250 MB</button>
-            <button type="button" data-app-quota-preset="500" class="preset-app-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">500 MB</button>
-            <button type="button" data-app-quota-preset="1024" class="preset-app-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">1 GB</button>
+            <button type="button" data-app-quota-preset="100" class="preset-app-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">100 MB</button>
+            <button type="button" data-app-quota-preset="250" class="preset-app-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">250 MB</button>
+            <button type="button" data-app-quota-preset="500" class="preset-app-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">500 MB</button>
+            <button type="button" data-app-quota-preset="1024" class="preset-app-quota-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">1 GB</button>
           </div>
 
           <p id="app-quota-error" class="hidden text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
@@ -781,19 +840,19 @@
       </div>
 
       <!-- Family Quota Transfer & Recent Logs -->
-      <div class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="mt-5 pt-5 border-t border-slate-200 dark:border-neutral-800 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">تحويل رصيد الباقة العائلي (quota_transfers)</h3>
-          <span id="transfer-available-hint" class="text-xs font-bold text-cyan-600 dark:text-cyan-400 tabular-nums"></span>
+          <span id="transfer-available-hint" class="text-xs font-bold text-red-700 dark:text-red-400 tabular-nums"></span>
         </div>
 
-        <div class="rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-3">
+        <div class="rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/70 p-3.5 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label for="transfer-target-user" class="block text-xs font-bold mb-1">تحويل إلى المستخدم</label>
               <select
                 id="transfer-target-user"
-                class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
               ></select>
             </div>
             <div>
@@ -805,17 +864,17 @@
                 step="1"
                 value="250"
                 dir="ltr"
-                class="w-full rounded-xl bg-white dark:bg-[#0F172A] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                class="w-full rounded-xl bg-white dark:bg-[#171515] border border-slate-300 dark:border-neutral-700 px-3 py-2 text-xs text-left focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-transfer-preset="100" class="preset-transfer-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">100 MB</button>
-              <button type="button" data-transfer-preset="250" class="preset-transfer-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">250 MB</button>
-              <button type="button" data-transfer-preset="500" class="preset-transfer-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">500 MB</button>
-              <button type="button" data-transfer-preset="1024" class="preset-transfer-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20">1 GB</button>
+              <button type="button" data-transfer-preset="100" class="preset-transfer-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">100 MB</button>
+              <button type="button" data-transfer-preset="250" class="preset-transfer-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">250 MB</button>
+              <button type="button" data-transfer-preset="500" class="preset-transfer-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">500 MB</button>
+              <button type="button" data-transfer-preset="1024" class="preset-transfer-btn text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20">1 GB</button>
             </div>
             <button
               id="transfer-submit-btn"
@@ -839,7 +898,7 @@
 
   <!-- App Config / Update Manager Modal -->
   <div id="app-config-modal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 my-auto">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 shadow-2xl p-6 my-auto">
       <div class="flex items-center justify-between mb-5">
         <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">إدارة تحديثات التطبيق (app_config)</h2>
         <button id="close-app-config-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
@@ -860,7 +919,7 @@
               step="1"
               dir="ltr"
               placeholder="2"
-              class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
               required
             />
           </div>
@@ -871,7 +930,7 @@
               type="text"
               dir="ltr"
               placeholder="1.1.0"
-              class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
               required
             />
           </div>
@@ -884,7 +943,7 @@
             type="url"
             dir="ltr"
             placeholder="https://github.com/.../releases/download/.../app.apk"
-            class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
             required
           />
         </div>
@@ -899,10 +958,10 @@
               step="0.01"
               dir="ltr"
               placeholder="15.4"
-              class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
-          <label class="flex items-center gap-2.5 rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 cursor-pointer">
+          <label class="flex items-center gap-2.5 rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 cursor-pointer">
             <input id="cfg-force-update" type="checkbox" class="w-4 h-4 accent-rose-500" />
             <span class="text-sm font-bold text-slate-700 dark:text-slate-200">تحديث إجباري (force_update)</span>
           </label>
@@ -914,7 +973,7 @@
             id="cfg-update-notes"
             rows="3"
             placeholder="تحسينات في الأداء وإصلاح الأخطاء..."
-            class="w-full rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            class="w-full rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-300 dark:border-neutral-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
           ></textarea>
         </div>
 
@@ -931,7 +990,7 @@
           <button
             id="cancel-app-config-btn"
             type="button"
-            class="rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold px-4 py-3 text-sm transition"
+            class="rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-neutral-700 font-bold px-4 py-3 text-sm transition"
           >
             إلغاء
           </button>
@@ -942,7 +1001,7 @@
 
   <!-- Delete Confirmation Modal -->
   <div id="delete-modal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 text-center">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 shadow-2xl p-6 text-center">
       <div class="w-14 h-14 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-4">
         <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -963,7 +1022,7 @@
         <button
           id="cancel-delete-btn"
           type="button"
-          class="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold py-2.5 text-sm transition"
+          class="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-neutral-700 font-bold py-2.5 text-sm transition"
         >
           إلغاء
         </button>
@@ -976,7 +1035,91 @@
       'use strict';
 
       const FIREBASE_BASE_URL = 'https://limit-app-fb76a-default-rtdb.europe-west1.firebasedatabase.app';
-      const ADMIN_PIN = '998877';
+      
+      const FIREBASE_WEB_API_KEY = 'AIzaSyDlobhJqlB9Nl2luo0-nDOh2jtJbdLpnMs';
+      const AUTH_STORE_KEY = 'gigatak_admin_firebase_auth_v1';
+      let adminAuthSession = loadStoredAdminAuth();
+      let isAdminSignupMode = false;
+
+      function loadStoredAdminAuth() {
+        try {
+          const raw = localStorage.getItem(AUTH_STORE_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          return (parsed && parsed.refreshToken) ? parsed : null;
+        } catch (_e) { return null; }
+      }
+
+      function saveAdminAuth(session) {
+        adminAuthSession = session;
+        if (session) {
+          localStorage.setItem(AUTH_STORE_KEY, JSON.stringify(session));
+        } else {
+          localStorage.removeItem(AUTH_STORE_KEY);
+        }
+      }
+
+      async function firebaseAuthRequest(endpoint, body) {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${FIREBASE_WEB_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data?.error?.message || ('HTTP ' + res.status));
+        }
+        return {
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          email: data.email || body.email || '',
+          expiresAt: Date.now() + (Math.max(60, Number(data.expiresIn) || 3600) - 60) * 1000,
+        };
+      }
+
+      async function getValidAdminIdToken() {
+        if (!adminAuthSession) throw new Error('AUTH_REQUIRED');
+        if (adminAuthSession.idToken && adminAuthSession.expiresAt > Date.now()) {
+          return adminAuthSession.idToken;
+        }
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            grant_type: 'refresh_token',
+            refresh_token: adminAuthSession.refreshToken,
+          }).toString(),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.id_token) {
+          saveAdminAuth(null);
+          throw new Error('SESSION_EXPIRED');
+        }
+        const refreshed = {
+          idToken: data.id_token,
+          refreshToken: data.refresh_token || adminAuthSession.refreshToken,
+          email: adminAuthSession.email || '',
+          expiresAt: Date.now() + (Math.max(60, Number(data.expires_in) || 3600) - 60) * 1000,
+        };
+        saveAdminAuth(refreshed);
+        return refreshed.idToken;
+      }
+
+      function withAuthParam(url, token) {
+        if (!token) return url;
+        return url + (url.includes('?') ? '&' : '?') + 'auth=' + encodeURIComponent(token);
+      }
+
+      async function rtdbFetch(url, options = {}) {
+        const token = await getValidAdminIdToken();
+        const res = await fetch(withAuthParam(url, token), options);
+        if (res.status === 401 && adminAuthSession) {
+          adminAuthSession.expiresAt = 0;
+          const retryToken = await getValidAdminIdToken();
+          return fetch(withAuthParam(url, retryToken), options);
+        }
+        return res;
+      }
+
       const SESSION_KEY = 'gigatak_admin_unlocked';
       const THEME_KEY = 'gigatak_admin_theme';
       const POLL_INTERVAL_MS = 5000;
@@ -1011,6 +1154,9 @@
       const lockScreen = document.getElementById('lock-screen');
       const dashboardScreen = document.getElementById('dashboard-screen');
       const lockForm = document.getElementById('lock-form');
+      const adminEmailInput = document.getElementById('admin-email-input');
+      const toggleAuthModeBtn = document.getElementById('toggle-auth-mode-btn');
+      const lockSubtitle = document.getElementById('lock-subtitle');
       const pinInput = document.getElementById('admin-pin-input');
       const togglePinBtn = document.getElementById('toggle-pin-visibility');
       const lockError = document.getElementById('lock-error');
@@ -1135,10 +1281,10 @@
       // ---------------------------------------------------------------------
       function initTheme() {
         const saved = localStorage.getItem(THEME_KEY);
-        if (saved === 'light') {
-          document.documentElement.classList.remove('dark');
-        } else {
+        if (saved === 'dark') {
           document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
         }
       }
 
@@ -1330,25 +1476,75 @@
 
       function lockDashboard() {
         sessionStorage.removeItem(SESSION_KEY);
+        saveAdminAuth(null);
         stopPolling();
         visiblePasswords.clear();
         dashboardScreen.classList.add('hidden');
         lockScreen.classList.remove('hidden');
-        pinInput.focus();
+        if (adminEmailInput) adminEmailInput.focus();
       }
 
       togglePinBtn.addEventListener('click', () => {
         pinInput.type = pinInput.type === 'password' ? 'text' : 'password';
       });
 
-      lockForm.addEventListener('submit', (e) => {
+      if (toggleAuthModeBtn) {
+        toggleAuthModeBtn.addEventListener('click', () => {
+          isAdminSignupMode = !isAdminSignupMode;
+          const submitBtn = lockForm.querySelector('button[type="submit"]');
+          if (isAdminSignupMode) {
+            if (lockSubtitle) lockSubtitle.textContent = 'أنشئ حساب الإدارة الدائم في Firebase Auth (مرة واحدة فقط)';
+            if (submitBtn) submitBtn.textContent = 'إنشاء حساب الإدارة والدخول';
+            toggleAuthModeBtn.textContent = 'لديك حساب بالفعل؟ تسجيل الدخول';
+          } else {
+            if (lockSubtitle) lockSubtitle.textContent = 'سجّل الدخول بحساب الإدارة في Firebase Auth للوصول الدائم والآمن';
+            if (submitBtn) submitBtn.textContent = 'فتح لوحة الإدارة';
+            toggleAuthModeBtn.textContent = 'إنشاء حساب أدمن لأول مرة';
+          }
+          lockError.classList.add('hidden');
+        });
+      }
+
+      lockForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (pinInput.value.trim() === ADMIN_PIN) {
-          unlockDashboard();
-        } else {
-          lockError.textContent = 'رمز الإدارة غير صحيح. حاول مرة أخرى.';
+        lockError.classList.add('hidden');
+        const email = (adminEmailInput?.value || '').trim();
+        const password = pinInput.value;
+        if (!email || !password) {
+          lockError.textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور.';
           lockError.classList.remove('hidden');
-          pinInput.select();
+          return;
+        }
+        const submitBtn = lockForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'جاري التحقق...';
+        }
+        try {
+          const endpoint = isAdminSignupMode ? 'accounts:signUp' : 'accounts:signInWithPassword';
+          const session = await firebaseAuthRequest(endpoint, { email, password, returnSecureToken: true });
+          saveAdminAuth(session);
+          unlockDashboard();
+        } catch (err) {
+          const msg = String(err?.message || '');
+          if (msg.includes('EMAIL_EXISTS')) {
+            lockError.textContent = 'هذا البريد مسجّل بالفعل. بدّل إلى تسجيل الدخول.';
+          } else if (msg.includes('WEAK_PASSWORD')) {
+            lockError.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
+          } else if (msg.includes('INVALID_EMAIL')) {
+            lockError.textContent = 'صيغة البريد الإلكتروني غير صحيحة.';
+          } else if (msg.includes('INVALID_LOGIN_CREDENTIALS') || msg.includes('INVALID_PASSWORD') || msg.includes('EMAIL_NOT_FOUND')) {
+            lockError.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+          } else {
+            lockError.textContent = 'تعذر تسجيل الدخول: ' + msg;
+          }
+          lockError.classList.remove('hidden');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+          }
         }
       });
 
@@ -1363,10 +1559,16 @@
         }
         try {
           const [usersRes, giftsRes, userGiftsRes] = await Promise.all([
-            fetch(`${FIREBASE_BASE_URL}/users.json`, { cache: 'no-store' }),
-            fetch(`${FIREBASE_BASE_URL}/gifts.json`, { cache: 'no-store' }),
-            fetch(`${FIREBASE_BASE_URL}/user_gifts.json`, { cache: 'no-store' }),
+            rtdbFetch(`${FIREBASE_BASE_URL}/users.json`, { cache: 'no-store' }),
+            rtdbFetch(`${FIREBASE_BASE_URL}/gifts.json`, { cache: 'no-store' }),
+            rtdbFetch(`${FIREBASE_BASE_URL}/user_gifts.json`, { cache: 'no-store' }),
           ]);
+          if (usersRes.status === 401) {
+            lockDashboard();
+            lockError.textContent = 'انتهت جلسة الإدارة، يرجى تسجيل الدخول مرة أخرى.';
+            lockError.classList.remove('hidden');
+            return;
+          }
           if (!usersRes.ok) {
             throw new Error(`HTTP ${usersRes.status}`);
           }
@@ -1412,7 +1614,7 @@
           return false;
         }
         try {
-          const res = await fetch(userEndpoint(username), {
+          const res = await rtdbFetch(userEndpoint(username), {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -1431,7 +1633,7 @@
         if (!isValidUsername(username)) {
           throw new Error('اسم المستخدم غير صالح');
         }
-        const res = await fetch(userEndpoint(username), {
+        const res = await rtdbFetch(userEndpoint(username), {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -1444,7 +1646,7 @@
       async function removeUser(username) {
         if (!isValidUsername(username)) return false;
         try {
-          const res = await fetch(userEndpoint(username), { method: 'DELETE' });
+          const res = await rtdbFetch(userEndpoint(username), { method: 'DELETE' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           showToast(`تم حذف المستخدم ${username}`, 'success');
           await fetchUsers(false);
@@ -1480,11 +1682,11 @@
         giftsTabPanel.classList.toggle('hidden', !isGifts);
 
         if (isGifts) {
-          adminTabGiftsBtn.className = 'inline-flex items-center gap-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold px-4 py-2 text-sm transition';
-          adminTabUsersBtn.className = 'inline-flex items-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold px-4 py-2 text-sm transition';
+          adminTabGiftsBtn.className = 'inline-flex items-center gap-2 rounded-xl bg-[#CD2022] text-white font-extrabold px-4 py-2 text-sm transition';
+          adminTabUsersBtn.className = 'inline-flex items-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-neutral-800 font-extrabold px-4 py-2 text-sm transition';
         } else {
-          adminTabUsersBtn.className = 'inline-flex items-center gap-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold px-4 py-2 text-sm transition';
-          adminTabGiftsBtn.className = 'inline-flex items-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold px-4 py-2 text-sm transition';
+          adminTabUsersBtn.className = 'inline-flex items-center gap-2 rounded-xl bg-[#CD2022] text-white font-extrabold px-4 py-2 text-sm transition';
+          adminTabGiftsBtn.className = 'inline-flex items-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-neutral-800 font-extrabold px-4 py-2 text-sm transition';
         }
       }
 
@@ -1554,7 +1756,7 @@
 
         if (filtered.length === 0) {
           const noMatch = document.createElement('div');
-          noMatch.className = 'col-span-full rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500';
+          noMatch.className = 'col-span-full rounded-2xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 p-8 text-center text-sm text-slate-500';
           noMatch.textContent = 'لا توجد نتائج مطابقة للبحث.';
           usersGrid.appendChild(noMatch);
           return;
@@ -1584,7 +1786,7 @@
         const pct = limitMb > 0 ? Math.min(100, Math.round((usedMb / limitMb) * 100)) : 100;
 
         const card = document.createElement('article');
-        card.className = 'rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition flex flex-col gap-4';
+        card.className = 'rounded-3xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 p-5 shadow-sm hover:shadow-md transition flex flex-col gap-4';
 
         // Header Row: Avatar + Username + Status Badge
         const topRow = document.createElement('div');
@@ -1594,8 +1796,8 @@
         identityWrap.className = 'flex items-center gap-3 min-w-0';
 
         const avatar = document.createElement('div');
-        avatar.className = `w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0 ${
-          hasRemaining ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'
+        avatar.className = `w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-sm shrink-0 text-white shadow-sm ${
+          hasRemaining ? 'bg-[#2760EA]' : isSelfPaused ? 'bg-[#F59E0B]' : 'bg-[#CD2022]'
         }`;
         avatar.textContent = username.slice(0, 2).toUpperCase();
 
@@ -1616,14 +1818,14 @@
 
         const isPwShown = visiblePasswords.has(username);
         const pwValue = document.createElement('span');
-        pwValue.className = 'text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#162033] px-2 py-0.5 rounded-md';
+        pwValue.className = 'text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#211E1E] px-2 py-0.5 rounded-md';
         pwValue.dir = 'ltr';
         pwValue.textContent = isPwShown ? password : '••••••••';
 
         const eyeBtn = document.createElement('button');
         eyeBtn.type = 'button';
         eyeBtn.title = isPwShown ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور';
-        eyeBtn.className = 'p-1 rounded-md text-slate-400 hover:text-cyan-500 transition';
+        eyeBtn.className = 'p-1 rounded-md text-slate-400 hover:text-red-500 transition';
         eyeBtn.appendChild(
           createSvgIcon(
             isPwShown
@@ -1669,7 +1871,7 @@
 
         // Progress Bar Section
         const progressSection = document.createElement('div');
-        progressSection.className = 'rounded-2xl bg-slate-50 dark:bg-[#162033] p-3.5 space-y-2';
+        progressSection.className = 'rounded-2xl bg-slate-50 dark:bg-[#211E1E] p-3.5 space-y-2';
 
         const progressHeader = document.createElement('div');
         progressHeader.className = 'flex items-center justify-between text-xs font-bold';
@@ -1681,17 +1883,17 @@
 
         const pctBadge = document.createElement('span');
         pctBadge.className = `tabular-nums ${
-          !hasRemaining ? 'text-rose-500' : pct >= 80 ? 'text-amber-500' : 'text-cyan-600 dark:text-cyan-400'
+          !hasRemaining ? 'text-[#CD2022]' : pct >= 75 ? 'text-[#F59E0B]' : 'text-[#2760EA]'
         }`;
         pctBadge.textContent = `${pct}% مستهلك`;
 
         progressHeader.append(usageText, pctBadge);
 
         const track = document.createElement('div');
-        track.className = 'w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden';
+        track.className = 'w-full h-2.5 rounded-full bg-[#E6E8EE] dark:bg-slate-800 overflow-hidden';
 
         const bar = document.createElement('div');
-        const barColor = !hasRemaining ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-gradient-to-l from-cyan-500 to-emerald-500';
+        const barColor = !hasRemaining ? 'bg-[#CD2022]' : pct >= 75 ? 'bg-[#F59E0B]' : 'bg-[#2760EA]';
         bar.className = `h-full rounded-full transition-all duration-300 ${barColor}`;
         bar.style.width = `${pct}%`;
 
@@ -1704,22 +1906,22 @@
 
         const speedPill = document.createElement('span');
         speedPill.className = speedLimitKbps > 0
-          ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-          : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#162033] text-slate-600 dark:text-slate-300';
+          ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#F59E0B] text-white'
+          : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#2760EA] text-white';
         speedPill.textContent = `السرعة: ${formatSpeedLabel(speedLimitKbps)}`;
         policyRow.appendChild(speedPill);
 
         const pinPill = document.createElement('span');
         pinPill.className = adminPin
-          ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20'
-          : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#162033] text-slate-500 dark:text-slate-400';
+          ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#EBF1FD] text-[#2760EA] dark:bg-blue-500/15 dark:text-blue-300'
+          : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#211E1E] text-slate-600 dark:text-slate-300';
         pinPill.textContent = adminPin ? `PIN: ${adminPin}` : 'بدون PIN';
         policyRow.appendChild(pinPill);
 
         const blockedPill = document.createElement('span');
         blockedPill.className = blockedPackages.length > 0
-          ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-          : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#162033] text-slate-500 dark:text-slate-400';
+          ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FCECEC] text-[#CD2022] dark:bg-red-500/15 dark:text-red-300'
+          : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#211E1E] text-slate-600 dark:text-slate-300';
         blockedPill.textContent = blockedPackages.length > 0
           ? `محظور: ${blockedPackages.length} تطبيق`
           : 'لا يوجد حظر تطبيقات';
@@ -1728,13 +1930,13 @@
         const networkModePill = document.createElement('span');
         networkModePill.className = networkMode !== 'all'
           ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-          : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#162033] text-slate-600 dark:text-slate-300';
+          : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#211E1E] text-slate-600 dark:text-slate-300';
         networkModePill.textContent = `الشبكة: ${formatNetworkModeLabel(networkMode)}`;
         policyRow.appendChild(networkModePill);
 
         if (quotaTransfers.length > 0) {
           const transferCountPill = document.createElement('span');
-          transferCountPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#162033] text-slate-600 dark:text-slate-300';
+          transferCountPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#211E1E] text-slate-600 dark:text-slate-300';
           transferCountPill.textContent = `تحويلات: ${quotaTransfers.length}`;
           policyRow.appendChild(transferCountPill);
         }
@@ -1744,7 +1946,7 @@
           const appQuotasPill = document.createElement('span');
           appQuotasPill.className = exceededCount > 0
             ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-            : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20';
+            : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/20';
           appQuotasPill.textContent = exceededCount > 0
             ? `حصص التطبيقات: ${appQuotas.length} (${exceededCount} متوقف)`
             : `حصص التطبيقات: ${appQuotas.length}`;
@@ -1772,7 +1974,7 @@
 
         const add1GbBtn = document.createElement('button');
         add1GbBtn.type = 'button';
-        add1GbBtn.className = 'flex-1 min-w-[85px] rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 py-2 px-2.5 text-xs font-extrabold transition';
+        add1GbBtn.className = 'flex-1 min-w-[85px] rounded-xl bg-[#2760EA] hover:bg-[#1D4ED8] text-white py-2.5 px-2.5 text-xs font-extrabold shadow-sm transition';
         add1GbBtn.textContent = '+1 جيجا';
         add1GbBtn.addEventListener('click', () => {
           patchUser(
@@ -1784,7 +1986,7 @@
 
         const add5GbBtn = document.createElement('button');
         add5GbBtn.type = 'button';
-        add5GbBtn.className = 'flex-1 min-w-[85px] rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 py-2 px-2.5 text-xs font-extrabold transition';
+        add5GbBtn.className = 'flex-1 min-w-[85px] rounded-xl bg-[#2760EA] hover:bg-[#1D4ED8] text-white py-2.5 px-2.5 text-xs font-extrabold shadow-sm transition';
         add5GbBtn.textContent = '+5 جيجا';
         add5GbBtn.addEventListener('click', () => {
           patchUser(
@@ -1796,7 +1998,7 @@
 
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
-        editBtn.className = 'flex-1 min-w-[125px] rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 py-2 px-2.5 text-xs font-extrabold transition';
+        editBtn.className = 'flex-1 min-w-[125px] rounded-xl bg-[#EEF1F6] hover:bg-[#E2E7EF] dark:bg-slate-800 dark:hover:bg-neutral-700 text-[#1E293B] dark:text-slate-200 py-2.5 px-2.5 text-xs font-extrabold transition';
         editBtn.textContent = 'تعديل / السياسات';
         editBtn.addEventListener('click', () => openEditModal(username, user));
 
@@ -1847,13 +2049,13 @@
         // Top Consuming Apps Section (synced from Android top_apps)
         if (topApps.length > 0) {
           const topAppsBox = document.createElement('div');
-          topAppsBox.className = 'rounded-2xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 p-3 space-y-2';
+          topAppsBox.className = 'rounded-2xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-800 p-3 space-y-2';
 
           const topAppsHeader = document.createElement('div');
           topAppsHeader.className = 'flex items-center justify-between gap-2';
 
           const topAppsTitle = document.createElement('p');
-          topAppsTitle.className = 'text-xs font-extrabold text-cyan-600 dark:text-cyan-400';
+          topAppsTitle.className = 'text-xs font-extrabold text-red-700 dark:text-red-400';
           topAppsTitle.textContent = `أكثر التطبيقات استهلاكاً (${topApps.length})`;
           topAppsHeader.appendChild(topAppsTitle);
 
@@ -1861,7 +2063,7 @@
           if (topApps.length > 3) {
             const toggleMoreBtn = document.createElement('button');
             toggleMoreBtn.type = 'button';
-            toggleMoreBtn.className = 'text-[11px] font-bold text-slate-500 hover:text-cyan-500';
+            toggleMoreBtn.className = 'text-[11px] font-bold text-slate-500 hover:text-red-500';
             toggleMoreBtn.textContent = isExpanded ? 'عرض أقل' : `عرض الكل (${topApps.length})`;
             toggleMoreBtn.addEventListener('click', () => {
               if (expandedTopAppsUsers.has(username)) {
@@ -1883,7 +2085,7 @@
           visibleApps.forEach((app) => {
             const isPkgBlocked = blockedPackages.includes(app.package_name);
             const row = document.createElement('div');
-            row.className = 'flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-2.5 py-1.5 text-xs';
+            row.className = 'flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#171515] px-2.5 py-1.5 text-xs';
 
             const infoCol = document.createElement('div');
             infoCol.className = 'min-w-0 flex-1';
@@ -1903,14 +2105,14 @@
             rightWrap.className = 'flex items-center gap-2 shrink-0';
 
             const mbSpan = document.createElement('span');
-            mbSpan.className = 'text-[11px] font-bold tabular-nums text-cyan-600 dark:text-cyan-400';
+            mbSpan.className = 'text-[11px] font-bold tabular-nums text-[#2760EA] dark:text-blue-400';
             mbSpan.textContent = formatMbOrGb(app.used_mb);
 
             const blockToggleBtn = document.createElement('button');
             blockToggleBtn.type = 'button';
             blockToggleBtn.className = isPkgBlocked
-              ? 'rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 px-2 py-1 text-[11px] font-extrabold transition'
-              : 'rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 px-2 py-1 text-[11px] font-extrabold transition';
+              ? 'rounded-lg bg-[#10B981] hover:bg-[#059669] text-white px-2.5 py-1 text-[11px] font-extrabold transition'
+              : 'rounded-lg bg-[#CD2022] hover:bg-[#B11B1D] text-white px-2.5 py-1 text-[11px] font-extrabold transition';
             blockToggleBtn.textContent = isPkgBlocked ? 'فك الحظر' : 'حظر';
             blockToggleBtn.addEventListener('click', () => {
               const updated = isPkgBlocked
@@ -1936,11 +2138,11 @@
 
         // Primary Action Buttons Row: Reset Counter, Toggle Active, Delete
         const actionsRow = document.createElement('div');
-        actionsRow.className = 'grid grid-cols-3 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800';
+        actionsRow.className = 'grid grid-cols-3 gap-2 pt-1 border-t border-slate-100 dark:border-neutral-800';
 
         const resetBtn = document.createElement('button');
         resetBtn.type = 'button';
-        resetBtn.className = 'inline-flex items-center justify-center gap-1 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 py-2.5 px-2 text-xs font-extrabold transition';
+        resetBtn.className = 'inline-flex items-center justify-center gap-1 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-white py-2.5 px-2 text-xs font-extrabold shadow-sm transition';
         resetBtn.textContent = 'تصفير العداد';
         resetBtn.addEventListener('click', () => {
           patchUser(
@@ -1953,8 +2155,8 @@
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = isActive
-          ? 'inline-flex items-center justify-center gap-1 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 py-2.5 px-2 text-xs font-extrabold transition'
-          : 'inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 py-2.5 px-2 text-xs font-extrabold transition';
+          ? 'inline-flex items-center justify-center gap-1 rounded-xl bg-[#CD2022] hover:bg-[#B11B1D] text-white py-2.5 px-2 text-xs font-extrabold shadow-sm transition'
+          : 'inline-flex items-center justify-center gap-1 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white py-2.5 px-2 text-xs font-extrabold shadow-sm transition';
         toggleBtn.textContent = isActive ? 'إيقاف الإنترنت' : 'تشغيل الإنترنت';
         toggleBtn.addEventListener('click', () => {
           const nextState = !isActive;
@@ -1967,7 +2169,7 @@
 
         const deleteBtn = document.createElement('button');
         deleteBtn.type = 'button';
-        deleteBtn.className = 'inline-flex items-center justify-center gap-1 rounded-xl bg-slate-100 hover:bg-rose-500/15 text-slate-600 hover:text-rose-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-rose-400 py-2.5 px-2 text-xs font-extrabold transition';
+        deleteBtn.className = 'inline-flex items-center justify-center gap-1 rounded-xl bg-[#FCECEC] hover:bg-[#FAD6D7] text-[#CD2022] border border-[#F6C8C9] dark:bg-red-500/10 dark:border-red-500/25 dark:text-red-400 py-2.5 px-2 text-xs font-extrabold transition';
         deleteBtn.textContent = 'حذف';
         deleteBtn.addEventListener('click', () => openDeleteModal(username));
 
@@ -2111,7 +2313,7 @@
           btn.type = 'button';
           btn.className = active
             ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-500 text-white transition'
-            : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-rose-500 transition';
+            : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-700 text-slate-700 dark:text-slate-200 hover:border-rose-500 transition';
           btn.textContent = active ? `✓ ${item.label}` : `+ ${item.label}`;
           btn.addEventListener('click', () => toggleBlockedPackageInEditor(item.pkg));
           editPopularApps.appendChild(btn);
@@ -2128,7 +2330,7 @@
             btn.type = 'button';
             btn.className = active
               ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-500 text-white transition'
-              : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 hover:bg-rose-500/15 hover:text-rose-500 transition';
+              : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20 hover:bg-rose-500/15 hover:text-rose-500 transition';
             btn.textContent = `${active ? '✓' : '+'} ${app.app_name} (${formatMbOrGb(app.used_mb)})`;
             btn.addEventListener('click', () => toggleBlockedPackageInEditor(app.package_name));
             editTopAppsChips.appendChild(btn);
@@ -2157,7 +2359,7 @@
             btn.title = app.package_name;
             btn.className = active
               ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-500 text-white transition'
-              : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-rose-500 transition';
+              : 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-700 text-slate-700 dark:text-slate-200 hover:border-rose-500 transition';
             btn.textContent = `${active ? '✓' : '+'} ${app.app_name}`;
             btn.addEventListener('click', () => toggleBlockedPackageInEditor(app.package_name));
             editInstalledAppsChips.appendChild(btn);
@@ -2208,7 +2410,7 @@
         transfers.slice(0, 12).forEach((item) => {
           const isSent = item.direction === 'sent';
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/60 px-3 py-2 text-xs';
+          row.className = 'flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/60 px-3 py-2 text-xs';
 
           const leftCol = document.createElement('div');
           leftCol.className = 'min-w-0 flex-1';
@@ -2268,8 +2470,8 @@
 
         try {
           const [senderRes, receiverRes] = await Promise.all([
-            fetch(userEndpoint(sender), { cache: 'no-store' }),
-            fetch(userEndpoint(receiver), { cache: 'no-store' }),
+            rtdbFetch(userEndpoint(sender), { cache: 'no-store' }),
+            rtdbFetch(userEndpoint(receiver), { cache: 'no-store' }),
           ]);
           if (!senderRes.ok || !receiverRes.ok) {
             throw new Error('تعذر قراءة بيانات الحسابات من Firebase');
@@ -2312,7 +2514,7 @@
             },
           };
 
-          const atomicRes = await fetch(`${FIREBASE_BASE_URL}/.json`, {
+          const atomicRes = await rtdbFetch(`${FIREBASE_BASE_URL}/.json`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(atomicBody),
@@ -2380,7 +2582,7 @@
           const pct = rule.quota_mb > 0 ? Math.min(100, Math.round((rule.used_mb / rule.quota_mb) * 100)) : 100;
 
           const row = document.createElement('div');
-          row.className = 'rounded-xl bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700/60 p-3 space-y-2';
+          row.className = 'rounded-xl bg-slate-50 dark:bg-[#211E1E] border border-slate-200 dark:border-neutral-700/60 p-3 space-y-2';
 
           const topLine = document.createElement('div');
           topLine.className = 'flex items-center justify-between gap-2';
@@ -2420,7 +2622,7 @@
           const barTrack = document.createElement('div');
           barTrack.className = 'w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden';
           const barFill = document.createElement('div');
-          barFill.className = `h-full rounded-full ${isExceeded ? 'bg-rose-500' : 'bg-cyan-500'}`;
+          barFill.className = `h-full rounded-full ${isExceeded ? 'bg-rose-500' : 'bg-red-500'}`;
           barFill.style.width = `${pct}%`;
           barTrack.appendChild(barFill);
 
@@ -2468,7 +2670,7 @@
         appQuotaSaveBtn.textContent = 'جاري الحفظ...';
         try {
           const url = `${FIREBASE_BASE_URL}/users/${encodeURIComponent(editingUsername)}/app_quotas/${encodeURIComponent(key)}.json`;
-          const res = await fetch(url, {
+          const res = await rtdbFetch(url, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -2497,7 +2699,7 @@
       async function resetAppQuotaUsage(username, rule) {
         try {
           const url = `${FIREBASE_BASE_URL}/users/${encodeURIComponent(username)}/app_quotas/${encodeURIComponent(rule.key)}.json`;
-          const res = await fetch(url, {
+          const res = await rtdbFetch(url, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ used_mb: 0 }),
@@ -2514,7 +2716,7 @@
       async function deleteAppQuotaRule(username, rule) {
         try {
           const url = `${FIREBASE_BASE_URL}/users/${encodeURIComponent(username)}/app_quotas/${encodeURIComponent(rule.key)}.json`;
-          const res = await fetch(url, { method: 'DELETE' });
+          const res = await rtdbFetch(url, { method: 'DELETE' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           showToast(`تم حذف حصة ${rule.app_name}`, 'success');
           await fetchUsers(false);
@@ -2661,7 +2863,7 @@
         appConfigError.classList.add('hidden');
         appConfigModal.classList.remove('hidden');
         try {
-          const res = await fetch(`${FIREBASE_BASE_URL}/app_config.json`, { cache: 'no-store' });
+          const res = await rtdbFetch(`${FIREBASE_BASE_URL}/app_config.json`, { cache: 'no-store' });
           if (res.ok) {
             const data = await res.json();
             appConfigCache = (data && typeof data === 'object') ? data : {};
@@ -2723,7 +2925,7 @@
             force_update: forceUpdate,
             update_notes: updateNotes,
           };
-          const res = await fetch(`${FIREBASE_BASE_URL}/app_config.json`, {
+          const res = await rtdbFetch(`${FIREBASE_BASE_URL}/app_config.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -2942,7 +3144,7 @@
           else expiredCount += 1;
 
           const card = document.createElement('article');
-          card.className = 'rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col gap-3.5';
+          card.className = 'rounded-3xl bg-white dark:bg-[#171515] border border-slate-200 dark:border-neutral-800 p-5 shadow-sm flex flex-col gap-3.5';
 
           // Header
           const headRow = document.createElement('div');
@@ -2966,7 +3168,7 @@
           const statusPill = document.createElement('span');
           statusPill.className = `shrink-0 text-xs font-extrabold px-3 py-1 rounded-full ${
             hasUnclaimed
-              ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25'
+              ? 'bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/25'
               : hasActive
                 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
                 : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25'
@@ -2981,7 +3183,7 @@
 
           // Occasion message
           const msgBox = document.createElement('div');
-          msgBox.className = 'rounded-2xl bg-slate-50 dark:bg-[#162033] px-3.5 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200';
+          msgBox.className = 'rounded-2xl bg-slate-50 dark:bg-[#211E1E] px-3.5 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200';
           msgBox.textContent = occasionMessage || 'بدون رسالة إضافية';
 
           // Timing info + Live Claim Countdown
@@ -3017,10 +3219,10 @@
               chip.setAttribute('data-expired-text', `${uname}: انتهت الصلاحية`);
               chip.textContent = `${uname}: متبقي ${st.remainingMb.toFixed(1)} MB • ${formatGiftCountdown(st.quotaExpiresAt - now)}`;
             } else if (st.status === 'unclaimed') {
-              chip.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400';
+              chip.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-700 dark:text-red-400';
               chip.textContent = `${uname}: بانتظار الاستلام`;
             } else if (st.status === 'consumed') {
-              chip.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#162033] text-slate-600 dark:text-slate-300';
+              chip.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#211E1E] text-slate-600 dark:text-slate-300';
               chip.textContent = `${uname}: تم الاستهلاك بالكامل`;
             } else {
               chip.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500';
@@ -3031,7 +3233,7 @@
 
           // Footer delete action
           const footerRow = document.createElement('div');
-          footerRow.className = 'flex justify-end pt-1 border-t border-slate-100 dark:border-slate-800';
+          footerRow.className = 'flex justify-end pt-1 border-t border-slate-100 dark:border-neutral-800';
 
           const deleteGiftBtn = document.createElement('button');
           deleteGiftBtn.type = 'button';
@@ -3066,7 +3268,7 @@
             }
           });
 
-          const res = await fetch(`${FIREBASE_BASE_URL}/.json`, {
+          const res = await rtdbFetch(`${FIREBASE_BASE_URL}/.json`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(patchPayload),
@@ -3161,7 +3363,7 @@
         giftSubmitBtn.disabled = true;
         giftSubmitBtn.textContent = 'جاري الإرسال...';
         try {
-          const res = await fetch(`${FIREBASE_BASE_URL}/.json`, {
+          const res = await rtdbFetch(`${FIREBASE_BASE_URL}/.json`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(patchPayload),
@@ -3184,10 +3386,10 @@
       // Bootstrap
       // ---------------------------------------------------------------------
       initTheme();
-      if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+      if (adminAuthSession && adminAuthSession.refreshToken) {
         unlockDashboard();
-      } else {
-        pinInput.focus();
+      } else if (adminEmailInput) {
+        adminEmailInput.focus();
       }
     })();
   </script>

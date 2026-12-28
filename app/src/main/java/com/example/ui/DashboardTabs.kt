@@ -416,48 +416,16 @@ private fun StaggeredTopAppItem(
 
 @Composable
 private fun TopAppsEmptyState(hasPermission: Boolean) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-        ),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 26.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                modifier = Modifier.size(48.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.DataUsage,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-            Text(
-                text = if (hasPermission) {
-                    "لا توجد بيانات استهلاك تطبيقات مسجلة في هذه الدورة بعد"
-                } else {
-                    "فعّل صلاحية بيانات الاستخدام لعرض قائمة التطبيقات المستهلكة"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
+    GigatakEmptyStateCard(
+        icon = Icons.Rounded.DataUsage,
+        title = if (hasPermission) "لا توجد بيانات استهلاك بعد" else "صلاحية بيانات الاستخدام مطلوبة",
+        message = if (hasPermission) {
+            "سيظهر هنا تفصيل التطبيقات الأعلى استهلاكاً بمجرد تسجيل نشاط في الدورة الحالية."
+        } else {
+            "فعّل صلاحية بيانات الاستخدام لعرض قائمة التطبيقات المستهلكة بدقة."
+        },
+        accentColor = MaterialTheme.colorScheme.primary
+    )
 }
 
 @Composable
@@ -792,49 +760,10 @@ private fun StaggeredBlockedAppCard(
 
 @Composable
 private fun BlockedAppsEmptyState() {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-        ),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 26.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            val emptyTint = MaterialTheme.colorScheme.secondary
-            Surface(
-                shape = CircleShape,
-                color = emptyTint.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, emptyTint.copy(alpha = 0.28f)),
-                modifier = Modifier.size(48.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = null,
-                        tint = emptyTint,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-            Text(
-                text = "لا توجد تطبيقات محظورة حالياً",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = "جميع التطبيقات والمواقع مسموحة حالياً.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
+    GigatakEmptyStateCard(
+        icon = Icons.Rounded.CheckCircle,
+        title = "لا توجد تطبيقات محظورة حالياً",
+        message = "جميع التطبيقات والمواقع مسموحة حالياً ولا توجد قيود مفروضة.",
+        accentColor = MaterialTheme.colorScheme.secondary
+    )
 }

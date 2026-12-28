@@ -4,4 +4,6 @@
     <string name="notification_channel_name">حالة باقة الإنترنت</string>
     <string name="notification_channel_description">عرض الرصيد المتبقي من باقة الواي فاي وحالة الحماية.</string>
     <string name="special_use_fgs_description">مراقبة استهلاك الواي فاي ومزامنة بيانات الباقة وتفعيل جدار الحماية عند انتهاء الباقة.</string>
+    <string name="intro_skip_button">تخطي</string>
+    <string name="intro_skip_content_description">تخطي فيديو المقدمة</string>
 </resources>

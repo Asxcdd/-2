@@ -38,8 +38,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.QuotaServer
-import com.example.ui.theme.Cyan400
-import com.example.ui.theme.Emerald400
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,14 +76,14 @@ fun ServersModal(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = Cyan400.copy(alpha = 0.14f),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                         modifier = Modifier.size(40.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Rounded.Public,
                                 contentDescription = null,
-                                tint = Cyan400,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -117,7 +115,7 @@ fun ServersModal(
             if (isSwitching) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Cyan400.copy(alpha = 0.12f),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -128,12 +126,12 @@ fun ServersModal(
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
-                            color = Cyan400
+                            color = MaterialTheme.colorScheme.primary
                         )
                         Text(
                             text = "جاري فحص السيرفر وتحديث المسار...",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Cyan400
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -167,12 +165,12 @@ private fun ServerRowCard(
     onClick: () -> Unit
 ) {
     val borderColor = if (isSelected) {
-        Emerald400.copy(alpha = 0.7f)
+        MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f)
     } else {
         MaterialTheme.colorScheme.outlineVariant
     }
     val containerColor = if (isSelected) {
-        Emerald400.copy(alpha = 0.10f)
+        MaterialTheme.colorScheme.secondary.copy(alpha = 0.10f)
     } else {
         MaterialTheme.colorScheme.surfaceVariant
     }
@@ -221,12 +219,12 @@ private fun ServerRowCard(
                     if (isSelected) {
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = Emerald400.copy(alpha = 0.18f)
+                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f)
                         ) {
                             Text(
                                 text = "نشط",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Emerald400,
+                                color = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                             )
                         }
@@ -242,7 +240,7 @@ private fun ServerRowCard(
                 Text(
                     text = "DNS: ${server.dnsServer}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isSelected) Emerald400 else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -253,7 +251,7 @@ private fun ServerRowCard(
                     Icons.Rounded.RadioButtonUnchecked
                 },
                 contentDescription = if (isSelected) "السيرفر النشط حالياً" else "اختيار السيرفر",
-                tint = if (isSelected) Emerald400 else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp)
             )
         }

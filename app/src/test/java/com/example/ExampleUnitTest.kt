@@ -438,8 +438,8 @@ class ExampleUnitTest {
         AppThemePreset.entries.forEach { preset ->
             assertEquals(preset, AppThemePreset.fromId(preset.id))
         }
-        assertEquals(AppThemePreset.EMERALD_CYBER, AppThemePreset.fromId(null))
-        assertEquals(AppThemePreset.EMERALD_CYBER, AppThemePreset.fromId("unknown_theme"))
+        assertEquals(AppThemePreset.CRISP_DAYLIGHT, AppThemePreset.fromId(null))
+        assertEquals(AppThemePreset.CRISP_DAYLIGHT, AppThemePreset.fromId("unknown_theme"))
 
         assertEquals(QuotaGaugeStyle.DEFAULT, QuotaGaugeStyle.fromId(QuotaGaugeStyle.DEFAULT.id))
         assertEquals(QuotaGaugeStyle.REMAINING_BAR, QuotaGaugeStyle.fromId("remaining_bar"))

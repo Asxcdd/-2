@@ -58,7 +58,7 @@ data class MainUiState(
     val isLoggingIn: Boolean = false,
     val loginError: String? = null,
     val updateDialogState: UpdateDialogState = UpdateDialogState.Hidden,
-    val themePreset: AppThemePreset = AppThemePreset.EMERALD_CYBER,
+    val themePreset: AppThemePreset = AppThemePreset.CRISP_DAYLIGHT,
     val quotaGaugeStyle: QuotaGaugeStyle = QuotaGaugeStyle.DEFAULT,
     val transferState: TransferUiState = TransferUiState(),
     val giftClaimState: GiftClaimUiState = GiftClaimUiState(),
@@ -482,10 +482,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 is AuthResult.Error -> {
+                    val friendlyMessage = if (
+                        result.message.contains("permission denied", ignoreCase = true) ||
+                        result.message.contains("permission_denied", ignoreCase = true) ||
+                        result.message.contains("401")
+                    ) {
+                        "انتهت صلاحية قواعد قاعدة البيانات (Firebase Rules) — افتح لوحة Firebase → Realtime Database → Rules وجدّد القواعد ثم اضغط Publish."
+                    } else {
+                        result.message
+                    }
                     uiFlags.update {
                         it.copy(
                             isLoggingIn = false,
-                            loginError = result.message
+                            loginError = friendlyMessage
                         )
                     }
                 }
@@ -523,6 +532,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun logout() {
         viewModelScope.launch {
             QuotaServiceController.stopAllProtection(appContext)
+            repository.signOut()
             preferences.clearSession()
             uiFlags.update {
                 it.copy(

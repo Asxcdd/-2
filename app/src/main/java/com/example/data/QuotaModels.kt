@@ -120,14 +120,14 @@ enum class AppThemePreset(
     val subtitleAr: String,
     val isDark: Boolean
 ) {
-    EMERALD_CYBER("emerald_cyber", "السليت الداكن", "داكن • أزرق هادئ ورمادي", true),
-    AURORA_VIOLET("aurora_violet", "الأزرق العميق", "داكن • كحلي وأزرق صافي", true),
-    SUNSET_AMBER("sunset_amber", "الجرافيت الدافئ", "داكن • فحمي وأخضر هادئ", true),
-    CRISP_DAYLIGHT("crisp_daylight", "النهار الصافي", "فاتح • أبيض وأزرق متزن", false);
+    CRISP_DAYLIGHT("crisp_daylight", "أبيض وأحمر (الرسمي)", "فاتح • خلفية بيضاء وأحمر الشعار", false),
+    EMERALD_CYBER("emerald_cyber", "جيجاتك الداكن", "داكن • أحمر العلامة وأوبسيديان", true),
+    AURORA_VIOLET("aurora_violet", "الجرافيت القرمزي", "داكن • رمادي جرافيت وأحمر", true),
+    SUNSET_AMBER("sunset_amber", "الإسبريسو الدافئ", "داكن • بني داكن ولمسات قرمزية", true);
 
     companion object {
         fun fromId(id: String?): AppThemePreset =
-            entries.firstOrNull { it.id == id } ?: EMERALD_CYBER
+            entries.firstOrNull { it.id == id } ?: CRISP_DAYLIGHT
     }
 }
 
@@ -156,7 +156,7 @@ enum class QuotaGaugeStyle(
 }
 
 data class AppearancePreferences(
-    val themePreset: AppThemePreset = AppThemePreset.EMERALD_CYBER,
+    val themePreset: AppThemePreset = AppThemePreset.CRISP_DAYLIGHT,
     val quotaGaugeStyle: QuotaGaugeStyle = QuotaGaugeStyle.DEFAULT
 )
 

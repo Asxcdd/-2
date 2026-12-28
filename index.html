@@ -5,23 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="/assets/gigatak_logo_transparent.png" />
   <title>جيجاتك • تسجيل الدخول</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --card: #0f172a;
-      --surface: #162033;
-      --surface-soft: #1b273d;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --cyan: #22d3ee;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --coral: #f87171;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --surface: #f1f4f8;
+      --surface-soft: #e6e8ee;
+      --border: #e5e8ee;
+      --text: #141a28;
+      --muted: #64748b;
+      --cyan: #cd2022;
+      --blue: #2760ea;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --coral: #cd2022;
     }
 
     * {
@@ -55,15 +57,14 @@
       border: 1px solid var(--border);
       border-radius: 28px;
       padding: 22px 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 10px 28px rgba(166, 2, 2, 0.08);
     }
 
     /* Login Screen (Matches Android LoginScreen) */
     .login-hero {
-      border-radius: 24px;
-      padding: 24px 20px;
-      background: linear-gradient(145deg, #0e2439 0%, #0f172a 65%, #091322 100%);
-      border: 1px solid #1e334d;
+      border-radius: 24px 24px 48% 48% / 24px 24px 26px 26px;
+      padding: 28px 20px 30px;
+      background: #cd2022;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -76,8 +77,8 @@
       align-self: flex-start;
       padding: 6px 12px;
       border-radius: 12px;
-      background: rgba(34, 211, 238, 0.14);
-      color: var(--cyan);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
       font-size: 12px;
       font-weight: 800;
     }
@@ -91,7 +92,7 @@
 
     .login-hero-sub {
       font-size: 13px;
-      color: #cbd5e1;
+      color: rgba(255, 255, 255, 0.9);
       line-height: 1.5;
     }
 
@@ -129,8 +130,8 @@
       width: 100%;
       min-height: 50px;
       border-radius: 14px;
-      border: 1px solid #334155;
-      background: var(--surface);
+      border: 1px solid #d9b8b8;
+      background: #ffffff;
       color: var(--text);
       padding: 0 14px;
       font-family: inherit;
@@ -147,7 +148,7 @@
 
     .text-input:focus {
       border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+      box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.22);
     }
 
     .eye-toggle {
@@ -165,12 +166,13 @@
     }
 
     .login-submit-btn {
+      color: #ffffff !important;
       width: 100%;
       min-height: 52px;
       border: none;
       border-radius: 14px;
       background: var(--cyan);
-      color: #06101c;
+      color: #ffffff;
       font-family: inherit;
       font-size: 16px;
       font-weight: 800;
@@ -189,11 +191,11 @@
 
     /* Persistent Android-Style Ongoing Notification Banner */
     .live-notif {
-      background: linear-gradient(135deg, #0d1b2e 0%, #0f172a 100%);
-      border: 1px solid #26354d;
+      background: #ffffff;
+      border: 1px solid #e5e8ee;
       border-radius: 20px;
       padding: 14px 16px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 18px rgba(20, 26, 40, 0.05);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -211,7 +213,7 @@
       width: 38px;
       height: 38px;
       border-radius: 12px;
-      background: rgba(34, 211, 238, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: var(--cyan);
       display: flex;
       align-items: center;
@@ -282,7 +284,7 @@
       width: 100%;
       height: 5px;
       border-radius: 999px;
-      background: #1e293b;
+      background: #eddada;
       overflow: hidden;
     }
 
@@ -350,7 +352,7 @@
       min-height: 44px;
       padding: 0 12px;
       border-radius: 12px;
-      border: 1px solid #334155;
+      border: 1px solid #443b3b;
       background: transparent;
       color: var(--text);
       font-family: inherit;
@@ -417,14 +419,14 @@
 
     .gauge-track {
       fill: none;
-      stroke: var(--surface-soft);
+      stroke: #e6e8ee;
       stroke-width: 16;
       stroke-linecap: round;
     }
 
     .gauge-progress {
       fill: none;
-      stroke: var(--emerald);
+      stroke: #2760ea;
       stroke-width: 16;
       stroke-linecap: round;
       transition: stroke-dashoffset 0.55s ease, stroke 0.3s ease;
@@ -595,7 +597,7 @@
     .mode-pill-btn:hover,
     .mode-pill-btn.active {
       border-color: var(--cyan);
-      background: rgba(34, 211, 238, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: var(--cyan);
     }
 
@@ -643,7 +645,7 @@
       font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
-      background: rgba(34, 211, 238, 0.16);
+      background: rgba(229, 57, 53, 0.22);
       color: var(--cyan);
       font-variant-numeric: tabular-nums;
     }
@@ -660,8 +662,8 @@
 
     .gift-msg {
       font-size: 12px;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.6);
+      color: #4f2a2a;
+      background: #fdecec;
       border-radius: 10px;
       padding: 8px 10px;
       line-height: 1.5;
@@ -688,7 +690,7 @@
       width: 100%;
       height: 7px;
       border-radius: 999px;
-      background: #0f172a;
+      background: #eddada;
       overflow: hidden;
     }
 
@@ -705,7 +707,7 @@
       border: none;
       border-radius: 12px;
       background: var(--cyan);
-      color: #06101c;
+      color: #ffffff;
       font-family: inherit;
       font-size: 13px;
       font-weight: 800;
@@ -745,7 +747,7 @@
       width: 100%;
       min-height: 46px;
       border-radius: 12px;
-      border: 1px solid #334155;
+      border: 1px solid #443b3b;
       background: var(--surface);
       color: var(--text);
       padding: 0 12px;
@@ -864,15 +866,13 @@
 
     <!-- ==================== LOGIN SCREEN ==================== -->
     <section id="login-screen" class="app-shell">
-      <div class="login-hero">
-        <span class="brand-badge">
-          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
-          حماية باقة الواي فاي
-        </span>
-        <h1 class="login-hero-title">جيجاتك</h1>
-        <p class="login-hero-sub">سجّل الدخول بحسابك لمتابعة الرصيد المتبقي وحالة الباقة والهدايا لحظياً كل ١٠ ثوانٍ.</p>
+      <div class="login-hero" style="align-items:center; text-align:center;">
+        <div style="width:116px; height:96px; display:flex; align-items:center; justify-content:center;">
+          <img src="/assets/gigatak_logo_transparent.png" alt="شعار جيجاتك" style="width:100%; height:100%; object-fit:contain;" />
+        </div>
+        <span class="brand-badge" style="align-self:center;">إدارة باقة العائلة</span>
+        <h1 class="login-hero-title">باقة العائلة • جيجاتك</h1>
+        <p class="login-hero-sub" style="color:rgba(255,255,255,0.88);">سجّل الدخول بحسابك لمتابعة الرصيد المتبقي وحالة الباقة والهدايا لحظياً كل ١٠ ثوانٍ.</p>
       </div>
 
       <form id="login-form" class="card login-form-card">
@@ -948,10 +948,8 @@
 
       <!-- Top User Header with Logout -->
       <header class="top-header">
-        <div id="shield-circle" class="shield-circle">
-          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
+        <div id="shield-circle" class="shield-circle" style="background:#cd2022; border-color:transparent; padding:6px; overflow:hidden;">
+          <img src="/assets/gigatak_logo_transparent.png" alt="شعار جيجاتك" style="width:100%; height:100%; object-fit:contain;" />
         </div>
         <div class="user-meta">
           <div id="display-username" class="user-title">—</div>
@@ -966,7 +964,7 @@
       </header>
 
       <!-- Hero Circular Gauge Card -->
-      <section id="hero-card" class="card hero-card">
+      <section id="hero-card" class="card hero-card" style="border-top: 3px solid var(--cyan);">
         <div id="status-pill" class="status-pill">
           <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -1016,7 +1014,7 @@
         <h2 class="info-card-title">محرك القياس والمزامنة</h2>
 
         <div class="info-row">
-          <div class="info-icon" style="background: rgba(34, 211, 238, 0.14); color: var(--cyan);">
+          <div class="info-icon" style="background: rgba(255, 255, 255, 0.16); color: var(--cyan);">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
             </svg>
@@ -1132,7 +1130,7 @@
         <div class="envelope-letter">
           <div style="font-size:15px; font-weight:800; color:var(--cyan);">مبروك كسبت 🎉</div>
           <div id="env-quota-val" style="font-size:21px; font-weight:800; color:#fff; margin-top:2px;">500 MB</div>
-          <div id="env-title-val" style="font-size:12px; color:#cbd5e1; margin-top:2px;">هدية</div>
+          <div id="env-title-val" style="font-size:12px; color:rgba(255,255,255,0.88); margin-top:2px;">هدية</div>
         </div>
         <div class="envelope-flap"></div>
         <div class="envelope-pocket"></div>
@@ -1161,6 +1159,93 @@
       const USERNAME_REGEX = /^[a-zA-Z0-9_-]{2,32}$/;
 
       let activeUsername = null;
+      const FIREBASE_WEB_API_KEY = 'AIzaSyDlobhJqlB9Nl2luo0-nDOh2jtJbdLpnMs';
+      const IDX_AUTH_STORE_KEY = 'gigatak_user_firebase_auth_v1';
+      let userAuthSession = loadStoredUserAuth();
+
+      function loadStoredUserAuth() {
+        try {
+          const raw = localStorage.getItem(IDX_AUTH_STORE_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          return (parsed && parsed.refreshToken) ? parsed : null;
+        } catch (_e) { return null; }
+      }
+
+      function saveUserAuth(session) {
+        userAuthSession = session;
+        if (session) {
+          localStorage.setItem(IDX_AUTH_STORE_KEY, JSON.stringify(session));
+        } else {
+          localStorage.removeItem(IDX_AUTH_STORE_KEY);
+        }
+      }
+
+      function deriveUserAuthEmail(username) {
+        return String(username || '').trim().toLowerCase() + '@gigatak.app';
+      }
+
+      async function deriveUserAuthPassword(username, rawPassword) {
+        const material = 'gigatak-auth-v1:' + String(username || '').trim().toLowerCase() + ':' + rawPassword;
+        const buf = new TextEncoder().encode(material);
+        const hash = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+      }
+
+      async function idxAuthRequest(endpoint, body) {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${FIREBASE_WEB_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || ('HTTP ' + res.status));
+        return {
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          expiresAt: Date.now() + (Math.max(60, Number(data.expiresIn) || 3600) - 60) * 1000,
+        };
+      }
+
+      async function getValidUserIdToken() {
+        if (!userAuthSession) throw new Error('AUTH_REQUIRED');
+        if (userAuthSession.idToken && userAuthSession.expiresAt > Date.now()) {
+          return userAuthSession.idToken;
+        }
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            grant_type: 'refresh_token',
+            refresh_token: userAuthSession.refreshToken,
+          }).toString(),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.id_token) {
+          saveUserAuth(null);
+          throw new Error('SESSION_EXPIRED');
+        }
+        const refreshed = {
+          idToken: data.id_token,
+          refreshToken: data.refresh_token || userAuthSession.refreshToken,
+          expiresAt: Date.now() + (Math.max(60, Number(data.expires_in) || 3600) - 60) * 1000,
+        };
+        saveUserAuth(refreshed);
+        return refreshed.idToken;
+      }
+
+      async function rtdbFetch(url, options = {}) {
+        const token = await getValidUserIdToken();
+        const authedUrl = url + (url.includes('?') ? '&' : '?') + 'auth=' + encodeURIComponent(token);
+        const res = await fetch(authedUrl, options);
+        if (res.status === 401 && userAuthSession) {
+          userAuthSession.expiresAt = 0;
+          const retryToken = await getValidUserIdToken();
+          const retryUrl = url + (url.includes('?') ? '&' : '?') + 'auth=' + encodeURIComponent(retryToken);
+          return fetch(retryUrl, options);
+        }
+        return res;
+      }
+
       let pollTimerId = null;
       let countdownTimerId = null;
       let adminPollTimerId = null;
@@ -1380,6 +1465,7 @@
         stopPolling();
         activeUsername = null;
         localStorage.removeItem(SESSION_STORAGE_KEY);
+        saveUserAuth(null);
         loginPasswordInput.value = '';
         dashboardScreen.classList.add('hidden');
         loginScreen.classList.remove('hidden');
@@ -1411,7 +1497,7 @@
         const fraction = limit > 0 ? Math.min(1, Math.max(0, used / limit)) : 1;
         const pct = Math.round(fraction * 100);
 
-        const colorHex = isBlocked ? '#f87171' : fraction >= 0.8 ? '#fbbf24' : '#34d399';
+        const colorHex = isBlocked ? '#cd2022' : fraction >= 0.8 ? '#f59e0b' : '#2760ea';
         const stateClass = isBlocked ? 'blocked' : fraction >= 0.8 ? 'warn' : '';
 
         heroCard.classList.remove('hidden');
@@ -1686,7 +1772,7 @@
             status: 'claimed',
           };
           const url = `${FIREBASE_DB_URL.replace(/\/+$/, '')}/user_gifts/${encodeURIComponent(activeUsername)}/${encodeURIComponent(gift.gift_id)}.json`;
-          const res = await fetch(url, {
+          const res = await rtdbFetch(url, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -1736,9 +1822,9 @@
         try {
           const base = FIREBASE_DB_URL.replace(/\/+$/, '');
           const [userRes, giftsRes, ugRes] = await Promise.all([
-            fetch(userEndpoint(activeUsername), { cache: 'no-store' }),
-            fetch(`${base}/gifts.json`, { cache: 'no-store' }),
-            fetch(`${base}/user_gifts/${encodeURIComponent(activeUsername)}.json`, { cache: 'no-store' }),
+            rtdbFetch(userEndpoint(activeUsername), { cache: 'no-store' }),
+            rtdbFetch(`${base}/gifts.json`, { cache: 'no-store' }),
+            rtdbFetch(`${base}/user_gifts/${encodeURIComponent(activeUsername)}.json`, { cache: 'no-store' }),
           ]);
           if (!userRes.ok) {
             throw new Error(`HTTP ${userRes.status}`);
@@ -1788,24 +1874,53 @@
         loginSubmitBtn.disabled = true;
         loginSubmitBtn.textContent = 'جاري التحقق...';
 
+        let createdNewAuth = false;
         try {
-          const res = await fetch(userEndpoint(username), { cache: 'no-store' });
+          const authEmail = deriveUserAuthEmail(username);
+          const authPassword = await deriveUserAuthPassword(username, password);
+          let session;
+          try {
+            session = await idxAuthRequest('accounts:signInWithPassword', { email: authEmail, password: authPassword, returnSecureToken: true });
+          } catch (signInErr) {
+            const code = String(signInErr?.message || '');
+            if (code.includes('INVALID_LOGIN_CREDENTIALS') || code.includes('EMAIL_NOT_FOUND') || code.includes('INVALID_PASSWORD')) {
+              try {
+                session = await idxAuthRequest('accounts:signUp', { email: authEmail, password: authPassword, returnSecureToken: true });
+                createdNewAuth = true;
+              } catch (signUpErr) {
+                if (String(signUpErr?.message || '').includes('EMAIL_EXISTS')) {
+                  showLoginError('اسم المستخدم أو كلمة المرور غير صحيحة.');
+                  return;
+                }
+                throw signUpErr;
+              }
+            } else {
+              throw signInErr;
+            }
+          }
+          saveUserAuth(session);
+
+          const res = await rtdbFetch(userEndpoint(username), { cache: 'no-store' });
           if (!res.ok) {
             throw new Error(`HTTP ${res.status}`);
           }
           const data = await res.json();
-          if (!data || typeof data !== 'object') {
-            showLoginError('اسم المستخدم أو كلمة المرور غير صحيحة.');
-            return;
-          }
-          const storedPassword = String(data.password ?? '');
+          const storedPassword = data && typeof data === 'object' ? String(data.password ?? '') : '';
           if (!storedPassword || !constantTimeEquals(storedPassword, password)) {
+            if (createdNewAuth && session?.idToken) {
+              await idxAuthRequest('accounts:delete', { idToken: session.idToken }).catch(() => {});
+            }
+            saveUserAuth(null);
             showLoginError('اسم المستخدم أو كلمة المرور غير صحيحة.');
             return;
           }
 
           enterDashboard(username, data);
         } catch (_err) {
+          if (createdNewAuth && userAuthSession?.idToken) {
+            await idxAuthRequest('accounts:delete', { idToken: userAuthSession.idToken }).catch(() => {});
+          }
+          if (createdNewAuth) saveUserAuth(null);
           showLoginError('تعذر الاتصال بالخادم. تأكد من الاتصال بالإنترنت.');
         } finally {
           loginSubmitBtn.disabled = false;
@@ -1904,9 +2019,9 @@
         const base = FIREBASE_DB_URL.replace(/\/+$/, '');
         try {
           const [usersRes, giftsRes, ugRes] = await Promise.all([
-            fetch(`${base}/users.json`, { cache: 'no-store' }),
-            fetch(`${base}/gifts.json`, { cache: 'no-store' }),
-            fetch(`${base}/user_gifts.json`, { cache: 'no-store' }),
+            rtdbFetch(`${base}/users.json`, { cache: 'no-store' }),
+            rtdbFetch(`${base}/gifts.json`, { cache: 'no-store' }),
+            rtdbFetch(`${base}/user_gifts.json`, { cache: 'no-store' }),
           ]);
           if (usersRes.ok) {
             const u = await usersRes.json();
@@ -2045,7 +2160,7 @@
             recipients.forEach((_v, u) => {
               if (USERNAME_REGEX.test(u)) patch[`user_gifts/${u}/${giftId}`] = null;
             });
-            await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/.json`, {
+            await rtdbFetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/.json`, {
               method: 'PATCH',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(patch),
@@ -2118,7 +2233,7 @@
         idxGiftSubmitBtn.disabled = true;
         idxGiftSubmitBtn.textContent = 'جاري الإرسال...';
         try {
-          const res = await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/.json`, {
+          const res = await rtdbFetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/.json`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(patch),
