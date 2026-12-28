@@ -66,16 +66,20 @@ import com.example.ui.LoginScreen
 import com.example.ui.MainViewModel
 import com.example.ui.theme.FamilyQuotaTheme
 import com.example.updater.UpdateDialogState
+import com.example.util.LauncherIconManager
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LauncherIconManager.applyPendingIconSwitch(this)
         enableEdgeToEdge()
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 val viewModel: MainViewModel = viewModel()
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-                var showIntro by rememberSaveable { mutableStateOf(true) }
+                var showIntro by rememberSaveable {
+                    mutableStateOf(!LauncherIconManager.isNewIconActive(this@MainActivity))
+                }
                 var showAdminPortal by rememberSaveable { mutableStateOf(false) }
                 val view = LocalView.current
                 if (!view.isInEditMode) {
@@ -418,7 +422,10 @@ class MainActivity : ComponentActivity() {
                             exit = fadeOut(animationSpec = tween(420))
                         ) {
                             IntroVideoScreen(
-                                onFinished = { showIntro = false }
+                                onFinished = {
+                                    LauncherIconManager.markIntroSeenForIconSwitch(this@MainActivity)
+                                    showIntro = false
+                                }
                             )
                         }
                         }
@@ -426,5 +433,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        LauncherIconManager.applyPendingIconSwitch(this)
     }
 }
